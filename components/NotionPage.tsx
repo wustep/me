@@ -20,6 +20,7 @@ import {
 } from 'react-notion-x'
 
 import type * as types from '@/lib/types'
+import { unhighlightRecordMapButtonGaps } from '@/lib/button-gaps'
 import * as config from '@/lib/config'
 import { formatLongDate, formatMonthYear } from '@/lib/format-date'
 import { getExternalUrlMap } from '@/lib/get-external-url-map'
@@ -156,9 +157,13 @@ export function NotionPage({
   )
 
   // What the renderer draws: the same blocks with typographic quotes in
-  // their prose. Slugs, URLs and metadata keep reading `recordMap` itself.
+  // their prose and no stray highlight beside a button. Slugs, URLs and
+  // metadata keep reading `recordMap` itself.
   const displayRecordMap = React.useMemo(
-    () => (recordMap ? smartenRecordMapQuotes(recordMap) : recordMap),
+    () =>
+      recordMap
+        ? smartenRecordMapQuotes(unhighlightRecordMapButtonGaps(recordMap))
+        : recordMap,
     [recordMap]
   )
 

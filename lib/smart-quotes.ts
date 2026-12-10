@@ -1,9 +1,6 @@
-import {
-  type Block,
-  type Decoration,
-  type ExtendedRecordMap
-} from 'notion-types'
-import { getBlockValue } from 'notion-utils'
+import { type Decoration, type ExtendedRecordMap } from 'notion-types'
+
+import { mapRecordMapRichText } from './rich-text'
 
 /**
  * Typographic quotation marks for prose written in Notion.
@@ -145,32 +142,6 @@ export function smartenDecorations(decorations: Decoration[]): Decoration[] {
  *  syntax, and a bookmark's title belongs to the page it links to. */
 const VERBATIM_BLOCK_TYPES = new Set(['code', 'equation', 'bookmark'])
 
-/** Rich-text properties that hold prose. Other properties (URLs, sources,
- *  languages, a database row's own fields) are left alone. */
-const PROSE_PROPERTIES = ['title', 'caption']
-
-function smartenBlock(block: Block): Block {
-  if (!block.properties || VERBATIM_BLOCK_TYPES.has(block.type)) return block
-
-  const properties = block.properties as Record<string, Decoration[]>
-  // A simple table keeps each cell under its column's id.
-  const keys =
-    block.type === 'table_row' ? Object.keys(properties) : PROSE_PROPERTIES
-
-  let next: Record<string, Decoration[]> | undefined
-  for (const key of keys) {
-    const value = properties[key]
-    if (!value) continue
-    const curled = smartenDecorations(value)
-    if (curled !== value) {
-      next ??= { ...properties }
-      next[key] = curled
-    }
-  }
-
-  return next ? ({ ...block, properties: next } as Block) : block
-}
-
 /**
  * A copy of `recordMap` with typographic quotes in its prose, for rendering.
  * Blocks without straight quotes are shared with the original, and the
@@ -182,24 +153,9 @@ function smartenBlock(block: Block): Block {
 export function smartenRecordMapQuotes(
   recordMap: ExtendedRecordMap
 ): ExtendedRecordMap {
-  if (!recordMap?.block) return recordMap
-
-  let blocks: ExtendedRecordMap['block'] | undefined
-  for (const [id, box] of Object.entries(recordMap.block)) {
-    const block = getBlockValue(box)
-    if (!block) continue
-    const curled = smartenBlock(block)
-    if (curled === block) continue
-
-    blocks ??= { ...recordMap.block }
-    // Notion boxes a block as { role, value } or { role, value: { role, value } }.
-    const inner = box.value as { value?: unknown }
-    blocks[id] = (
-      inner.value
-        ? { ...box, value: { ...inner, value: curled } }
-        : { ...box, value: curled }
-    ) as ExtendedRecordMap['block'][string]
-  }
-
-  return blocks ? { ...recordMap, block: blocks } : recordMap
+  return mapRecordMapRichText(recordMap, (decorations, block) =>
+    VERBATIM_BLOCK_TYPES.has(block.type)
+      ? decorations
+      : smartenDecorations(decorations)
+  )
 }

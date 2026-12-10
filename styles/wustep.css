@@ -599,6 +599,8 @@ h6 {
  * ## Turn links with background colors into cool buttons! ##
  *
  * This should work whether the link is inside or outside the background color.
+ * A highlighted space typed next to a button would paint a sliver on its
+ * edge; lib/button-gaps.ts drops that highlight before the page renders.
  */
 .notion-link:has([class*='_background']),
 [class$='_background'] > .notion-link {
