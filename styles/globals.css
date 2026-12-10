@@ -140,7 +140,9 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  /* From 0.556, which measured 4.4:1 on the playground's card and
+     active-row surfaces. */
+  --muted-foreground: oklch(0.535 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -184,7 +186,9 @@
 }
 
 .dark-mode {
-  --background: oklch(0.145 0 0);
+  /* #0d0d0d, the same page as --w-dark-background, so the playground and
+     the Notion pages share one dark ground (this was #0a0a0a). */
+  --background: oklch(0.159 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);

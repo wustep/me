@@ -25,6 +25,24 @@
   --w-dark-divider: rgba(255, 255, 255, 0.1);
   --w-dark-divider-hover: rgba(255, 255, 255, 0.2);
 
+  /* Notion's named colors, deep enough to hold 4.5:1 against white either
+     way round: as text on the light page, and as the fill under white text
+     in the solid highlighted-link buttons (see Links), which use them in
+     both themes. Blue, purple, pink and brown are react-notion-x's light
+     values. Red, orange, yellow and gray measured 2.1:1 to 4.3:1 and drop
+     in lightness (yellow also turns a little warmer, so it darkens to gold
+     rather than olive); teal gains the chroma to read as the teal-green it
+     is in dark mode, not a gray-green. */
+  --w-red: oklch(0.567 0.199 25.4);
+  --w-orange: oklch(0.553 0.134 55.7);
+  --w-yellow: oklch(0.545 0.112 78);
+  --w-teal: oklch(0.506 0.09 176);
+  --w-blue: oklch(0.509 0.105 235.2);
+  --w-purple: oklch(0.471 0.157 299);
+  --w-pink: oklch(0.503 0.193 350.6);
+  --w-brown: oklch(0.426 0.045 45.1);
+  --w-gray: oklch(0.543 0.004 91.5);
+
   /* Spacing system */
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
@@ -617,6 +635,8 @@ h6 {
   margin-bottom: 0.5em;
 }
 
+/* Hover deepens the fill in both themes. Light mode used to brighten it
+   1.3x, which took white text under 4.5:1 on the hovered button. */
 @media (hover: hover) {
   .notion-link:has([class*='_background']):hover,
   [class$='_background'] > .notion-link:hover {
@@ -625,7 +645,7 @@ h6 {
   }
   .notion-link:has([class*='_background']):hover span[class*='_background'],
   [class$='_background'] > .notion-link:hover {
-    filter: brightness(1.3);
+    filter: brightness(0.9);
   }
 }
 
@@ -634,15 +654,10 @@ h6 {
   background-image: none;
 }
 
-@media (hover: hover) {
-  .dark-mode
-    .notion-link:has([class*='_background']):hover
-    span[class*='_background'],
-  .dark-mode [class$='_background'] > .notion-link:hover {
-    filter: brightness(0.9);
-  }
-}
-
+/* Fills are the --w-* named colors in both themes, so white text clears
+   4.5:1 on every button. They were the --notion-* text colors, which dark
+   mode lightens for text on a dark page: white on those measured 2.7:1 to
+   3.8:1. */
 .notion-link:has([class*='_background']) span[class*='_background'],
 [class$='_background'] > .notion-link {
   margin: 0;
@@ -651,39 +666,79 @@ h6 {
 }
 .notion-link:has([class*='_background']) span.notion-red_background,
 span.notion-red_background > .notion-link {
-  background-color: var(--notion-red);
+  background-color: var(--w-red);
 }
 .notion-link:has([class*='_background']) span.notion-pink_background,
 span.notion-pink_background > .notion-link {
-  background-color: var(--notion-pink);
+  background-color: var(--w-pink);
 }
 .notion-link:has([class*='_background']) span.notion-blue_background,
 span.notion-blue_background > .notion-link {
-  background-color: var(--notion-blue);
+  background-color: var(--w-blue);
 }
 .notion-link:has([class*='_background']) span.notion-purple_background,
 span.notion-purple_background > .notion-link {
-  background-color: var(--notion-purple);
+  background-color: var(--w-purple);
 }
 .notion-link:has([class*='_background']) span.notion-teal_background,
 span.notion-teal_background > .notion-link {
-  background-color: var(--notion-teal);
+  background-color: var(--w-teal);
 }
 .notion-link:has([class*='_background']) span.notion-yellow_background,
 span.notion-yellow_background > .notion-link {
-  background-color: var(--notion-yellow);
+  background-color: var(--w-yellow);
 }
 .notion-link:has([class*='_background']) span.notion-orange_background,
 span.notion-orange_background > .notion-link {
-  background-color: var(--notion-orange);
+  background-color: var(--w-orange);
 }
 .notion-link:has([class*='_background']) span.notion-brown_background,
 span.notion-brown_background > .notion-link {
-  background-color: var(--notion-brown);
+  background-color: var(--w-brown);
 }
 .notion-link:has([class*='_background']) span.notion-gray_background,
 span.notion-gray_background > .notion-link {
-  background-color: var(--notion-gray);
+  background-color: var(--w-gray);
+}
+
+/**
+ * ========= Notion Colors =========
+ * Colored text in light mode takes the --w-* named colors (see :root).
+ * Dark mode keeps react-notion-x's lighter text set, which clears 4.5:1 on
+ * the dark page, except brown (4.5:1 on the page, 4.1:1 in a callout).
+ */
+:root {
+  --notion-red: var(--w-red);
+  --notion-orange: var(--w-orange);
+  --notion-yellow: var(--w-yellow);
+  --notion-teal: var(--w-teal);
+  --notion-blue: var(--w-blue);
+  --notion-purple: var(--w-purple);
+  --notion-pink: var(--w-pink);
+  --notion-brown: var(--w-brown);
+  --notion-gray: var(--w-gray);
+}
+
+.dark-mode {
+  --notion-brown: oklch(0.613 0.047 44.1);
+
+  /* The dark blue callout was tinted with a brighter blue than its
+     highlight color, about three times as strong as every other dark
+     callout. Give it their recipe: 30% of the highlight color. */
+  --notion-blue_background_co: color-mix(
+    in srgb,
+    var(--notion-blue_background) 30%,
+    transparent
+  );
+}
+
+/* Gray callouts (the default for intros) sit on the site's own quiet
+   surface, like gallery cards and code blocks. The dark one was blue-gray
+   on the neutral page. Declared on both so each theme resolves its own
+   --w-surface. */
+:root,
+.dark-mode {
+  --notion-gray_background_co: var(--w-surface);
 }
 
 /**
@@ -1518,6 +1573,12 @@ main[tabindex='-1']:focus {
   border-radius: var(--radius-lg);
 }
 
+/* The site hairline, not react-notion-x's warm --fg-color-0 (light) and
+   --bg-color-2 (dark). `.notion` outranks its `.dark-mode .notion-callout`. */
+.notion .notion-callout {
+  border-color: var(--w-divider);
+}
+
 .notion-callout-text > div:last-child {
   padding-bottom: 0;
 }
@@ -1557,6 +1618,18 @@ main[tabindex='-1']:focus {
 .notion-table-row,
 .notion-table-cell {
   border-color: var(--w-divider);
+}
+
+/* Column headers in the site's secondary ink, in both themes. They were
+   60% Notion ink in light mode (3.7:1 on white, under AA) and near-white,
+   like the cells, in dark mode. */
+.notion-table-header,
+.notion-collection-row-property .notion-collection-column-title {
+  color: var(--w-secondary);
+}
+
+.notion-table-header .notion-collection-column-title-icon {
+  fill: currentColor;
 }
 
 /* Bookmarks take the gallery cards' hairline and hover (#474c50 in dark
