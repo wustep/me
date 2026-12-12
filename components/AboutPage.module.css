@@ -2,6 +2,8 @@
   position: relative;
   min-height: 100vh; /* fallback for browsers without dvh */
   min-height: 100dvh;
+  /* A tooltip's unshifted box can widen the page while resizing. */
+  overflow-x: clip;
   background: var(--about-bg);
   color: var(--about-text);
   font-family: var(--font-serif);
@@ -76,11 +78,18 @@
   padding: 48px 0 100px;
 }
 
+.intro {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 48px 24px;
+  margin-bottom: 48px;
+}
+
 .header {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 56px;
   animation: fadeSlideIn 300ms ease-out both;
 }
 
@@ -227,23 +236,16 @@
   }
 }
 
-.hero {
-  margin-bottom: 48px;
-  animation: fadeSlideIn 300ms ease-out 60ms both;
-}
-
-.heroContent {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
+.heroPhoto,
+.bio {
+  animation: fadeSlideIn 300ms ease-out 60ms backwards;
 }
 
 .heroPhoto {
-  width: 100px;
-  height: 100px;
+  width: 100%;
+  aspect-ratio: 1;
   border-radius: 50%;
   object-fit: cover;
-  flex-shrink: 0;
   transition:
     transform 300ms ease,
     filter 300ms ease;
@@ -299,9 +301,8 @@ a.bioHint {
 .sectionHeader {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 4px;
   margin-bottom: 16px;
-  cursor: pointer;
 }
 
 .sectionHeader h2 {
@@ -316,7 +317,7 @@ a.bioHint {
 }
 
 @media (hover: hover) {
-  .sectionHeader:hover h2 {
+  :is(a.sectionHeader, .sectionTitleLink):hover h2 {
     color: var(--about-accent);
   }
 }
@@ -324,8 +325,17 @@ a.bioHint {
 .sectionTitleLink {
   color: inherit;
   text-decoration: none;
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+
+a.sectionHeader:focus-visible,
+.sectionTitleLink:focus-visible {
+  outline: 2px solid var(--about-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 .sectionLinks {
@@ -352,11 +362,6 @@ a.bioHint {
     color: #2795e9;
     background: rgba(39, 149, 233, 0.12);
   }
-
-  .sectionLink:hover ~ .chevron {
-    color: var(--about-muted);
-    transform: none;
-  }
 }
 
 .chevron {
@@ -377,18 +382,9 @@ a.bioHint {
 }
 
 @media (hover: hover) {
-  .sectionHeader:hover .chevron {
+  :is(a.sectionHeader, .sectionTitleLink):hover .chevron {
     color: var(--about-accent);
     transform: translateX(3px);
-  }
-
-  .sectionHeader:has(.sectionLink:hover) h2 {
-    color: var(--about-muted);
-  }
-
-  .sectionHeader:has(.sectionLink:hover) .chevron {
-    color: var(--about-muted);
-    transform: none;
   }
 }
 
@@ -535,7 +531,7 @@ a.bioHint {
 
 .projectGrid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -1579,17 +1575,6 @@ a.bioHint {
   grid-column: 1 / -1;
 }
 
-.tooltipWrapper:has(.compact) {
-  grid-column: span 3;
-}
-
-.tooltipWrapper:has(.domino),
-.tooltipWrapper:has(.stagebench),
-.tooltipWrapper:has(.contraptions),
-.tooltipWrapper:has(.lenses) {
-  grid-column: span 3;
-}
-
 .tooltip {
   position: absolute;
   left: 50%;
@@ -1689,10 +1674,31 @@ a.bioHint {
     padding: 32px 0 80px;
   }
 
+  .intro {
+    grid-template-columns: clamp(64px, 21vw, 88px) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px 16px;
+    margin-bottom: 32px;
+  }
+
+  .heroPhoto {
+    grid-area: 1 / 1;
+  }
+
   .header {
+    grid-column: 2;
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
+    gap: 10px;
+  }
+
+  .bio {
+    grid-column: 1 / -1;
+  }
+
+  .navIcon.ownerModeToggle {
+    position: relative;
+    left: auto;
   }
 
   .nav {
@@ -1706,35 +1712,74 @@ a.bioHint {
     opacity: 1;
   }
 
-  .heroContent {
-    flex-direction: column;
-    gap: 16px;
+  .work,
+  .projects {
+    margin-bottom: 36px;
   }
 
-  .projectGrid,
+  .sectionLink {
+    width: 40px;
+    height: 40px;
+  }
+
+  .chevron {
+    height: 40px;
+    width: 20px;
+  }
+
   .writingColumns {
     grid-template-columns: 1fr;
-  }
-
-  .writingColumns {
     gap: 24px;
   }
 
-  .featured,
-  .domino {
-    grid-column: 1;
+  .compact {
+    gap: 8px;
+    padding: 14px 10px;
+    justify-content: center;
   }
 
-  .tooltipWrapper:has(.compact),
-  .tooltipWrapper:has(.domino),
-  .tooltipWrapper:has(.stagebench),
-  .tooltipWrapper:has(.contraptions),
-  .tooltipWrapper:has(.lenses) {
-    grid-column: 1 / -1;
+  /* Stack the illustrations over their labels in the two narrow columns. */
+  .lenses,
+  .stagebench,
+  .contraptions {
+    padding: 12px 8px;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .lensesArt,
+  .contraptionsArt {
+    position: static;
+    transform: none;
+    padding: 0;
+    width: 100%;
+    height: 56px;
+    justify-content: center;
+  }
+
+  .lensesArt svg {
+    align-self: center;
+    height: 88px;
+  }
+
+  .stagebenchArt {
+    max-width: 90%;
+  }
+
+  :is(.lenses, .stagebench, .contraptions) h3 {
+    max-width: none;
+    text-align: center;
+    font-size: 1.2rem;
+    line-height: 1.3;
+  }
+
+  .domino {
+    padding-inline: 8px;
   }
 
   .dominoTitle {
-    font-size: 1.8rem;
+    font-size: min(7.5vw, 1.8rem);
   }
 
   .workGroup {
@@ -1742,14 +1787,9 @@ a.bioHint {
     gap: 8px;
   }
 
-  .workRoleRow {
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: space-between;
-  }
-
   .writingNote {
-    text-align: left;
+    text-align: right;
+    white-space: normal;
   }
 }
 
@@ -1775,7 +1815,8 @@ a.bioHint {
   /* Entrance reveals: drop the keyframe so each section renders at its
      resting state (the `both` fill already lands at opacity 1). */
   .header,
-  .hero,
+  .heroPhoto,
+  .bio,
   .projects,
   .writing,
   .footer,

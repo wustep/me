@@ -192,104 +192,102 @@ export function AboutPage() {
       <div className={styles.glow} aria-hidden='true' />
 
       <div className={styles.container}>
-        <header className={`${styles.header} owner-mode-toggle-reveal-group`}>
-          <div className={styles.headerLeft}>
-            <Link href='/' className={styles.wordmark}>
-              <h1 className={styles.nameRow}>Stephen Wu</h1>
-            </Link>
-            <span className={styles.title}>Engineering at Notion</span>
-          </div>
+        <section className={styles.intro}>
+          <header className={`${styles.header} owner-mode-toggle-reveal-group`}>
+            <div className={styles.headerLeft}>
+              <Link href='/' className={styles.wordmark}>
+                <h1 className={styles.nameRow}>Stephen Wu</h1>
+              </Link>
+              <span className={styles.title}>Engineering at Notion</span>
+            </div>
 
-          <nav className={styles.nav}>
-            <ThemeToggle
-              isDark={hasMounted ? isDarkMode : false}
-              onToggle={toggleDarkMode}
-              className={styles.themeToggle}
-            />
-            <OwnerModeToggle
-              className={`${styles.navIcon} ${styles.ownerModeToggle}`}
-            />
-            {x && (
-              <a
-                href={`https://x.com/${x}`}
-                className={styles.navIcon}
-                aria-label='X (Twitter)'
-              >
-                <XIcon />
-              </a>
-            )}
-            {linkedin && (
-              <a
-                href={`https://linkedin.com/in/${linkedin}`}
-                className={styles.navIcon}
-                aria-label='LinkedIn'
-              >
-                <LinkedInIcon />
-              </a>
-            )}
-            {github && (
-              <a
-                href={`https://github.com/${github}`}
-                className={styles.navIcon}
-                aria-label='GitHub'
-              >
-                <GitHubIcon />
-              </a>
-            )}
-          </nav>
-        </header>
+            <nav className={styles.nav}>
+              <ThemeToggle
+                isDark={hasMounted ? isDarkMode : false}
+                onToggle={toggleDarkMode}
+                className={styles.themeToggle}
+              />
+              <OwnerModeToggle
+                className={`${styles.navIcon} ${styles.ownerModeToggle}`}
+              />
+              {x && (
+                <a
+                  href={`https://x.com/${x}`}
+                  className={styles.navIcon}
+                  aria-label='X (Twitter)'
+                >
+                  <XIcon />
+                </a>
+              )}
+              {linkedin && (
+                <a
+                  href={`https://linkedin.com/in/${linkedin}`}
+                  className={styles.navIcon}
+                  aria-label='LinkedIn'
+                >
+                  <LinkedInIcon />
+                </a>
+              )}
+              {github && (
+                <a
+                  href={`https://github.com/${github}`}
+                  className={styles.navIcon}
+                  aria-label='GitHub'
+                >
+                  <GitHubIcon />
+                </a>
+              )}
+            </nav>
+          </header>
 
-        <section className={styles.hero}>
-          <div className={styles.heroContent}>
-            <img
-              src='/wustep.png'
-              alt='Stephen Wu'
-              className={styles.heroPhoto}
-              draggable={false}
-            />
-            {/* Keep in sync with bioText above */}
-            <p className={styles.bio}>
-              I&rsquo;m Stephen, a product &amp; design engineer who now also
-              manages engineers. I think a lot about tools for thought, software
-              design, and{' '}
-              <Tooltip
-                inline
-                label='Read my essay on moral philosophy and lenses'
-              >
-                <Link href='/philosophy' className={styles.bioHint}>
-                  personal philosophy
-                </Link>
-              </Tooltip>
-              . I grew up mostly in{' '}
-              <Tooltip
-                inline
-                label='Los Angeles, CA → Toledo, OH → Seattle, WA → San Francisco, CA. I moved a lot!'
-              >
-                <span className={styles.bioHint}>Toledo, Ohio</span>
-              </Tooltip>
-              , and live in San Francisco now. I also enjoy{' '}
-              <Tooltip
-                inline
-                label='Favorites: Slay the Spire 1 & 2, Monster Train, Balatro'
-              >
-                <span className={styles.bioHint}>roguelike deckbuilders</span>
-              </Tooltip>
-              ,{' '}
-              <PianoPhrase
-                className={styles.bioHint}
-                aria-label='Play a piano improvisation'
-              >
-                piano improvisation
-              </PianoPhrase>
-              , and making{' '}
-              <Tooltip inline label='Check out my playground of lil tech demos'>
-                <Link href='/playground' className={styles.bioHint}>
-                  random web projects
-                </Link>
-              </Tooltip>
-              .
-            </p>
-          </div>
+          <img
+            src='/wustep.png'
+            alt='Stephen Wu'
+            className={styles.heroPhoto}
+            draggable={false}
+          />
+          {/* Keep in sync with bioText above */}
+          <p className={styles.bio}>
+            I&rsquo;m Stephen, a product &amp; design engineer who now also
+            manages engineers. I think a lot about tools for thought, software
+            design, and{' '}
+            <Tooltip
+              inline
+              label='Read my essay on moral philosophy and lenses'
+            >
+              <Link href='/philosophy' className={styles.bioHint}>
+                personal philosophy
+              </Link>
+            </Tooltip>
+            . I grew up mostly in{' '}
+            <Tooltip
+              inline
+              label='Los Angeles, CA → Toledo, OH → Seattle, WA → San Francisco, CA. I moved a lot!'
+            >
+              <span className={styles.bioHint}>Toledo, Ohio</span>
+            </Tooltip>
+            , and live in San Francisco now. I also enjoy{' '}
+            <Tooltip
+              inline
+              label='Favorites: Slay the Spire 1 & 2, Monster Train, Balatro'
+            >
+              <span className={styles.bioHint}>roguelike deckbuilders</span>
+            </Tooltip>
+            ,{' '}
+            <PianoPhrase
+              className={styles.bioHint}
+              aria-label='Play a piano improvisation'
+            >
+              piano improvisation
+            </PianoPhrase>
+            , and making{' '}
+            <Tooltip inline label='Check out my playground of lil tech demos'>
+              <Link href='/playground' className={styles.bioHint}>
+                random web projects
+              </Link>
+            </Tooltip>
+            .
+          </p>
         </section>
 
         <section className={styles.work}>
@@ -337,6 +335,9 @@ export function AboutPage() {
           <div className={styles.sectionHeader}>
             <Link href='/projects' className={styles.sectionTitleLink}>
               <h2>Projects</h2>
+              <span className={styles.chevron}>
+                <ChevronIcon />
+              </span>
             </Link>
             <div className={styles.sectionLinks}>
               <DesignButton
@@ -347,13 +348,6 @@ export function AboutPage() {
                   className={`${styles.sectionLink} ${styles.playgroundLink}`}
                 />
               </Tooltip>
-              <Link
-                href='/projects'
-                className={styles.chevron}
-                aria-label='View all projects'
-              >
-                <ChevronIcon />
-              </Link>
             </div>
           </div>
           <div className={styles.projectGrid}>

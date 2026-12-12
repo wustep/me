@@ -417,6 +417,15 @@ h6 {
   }
 }
 
+/* Keep the cover panoramic on portrait screens. The image and its
+   sizing spans all have independent 30vh bounds in react-notion-x. */
+.notion-page-cover-wrapper,
+.notion-page-cover-wrapper :is(span, img) {
+  height: min(30vh, 42vw) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
 /** Extra for main page */
 .notion-block-2bc5cb08cf2c8036a1e3cddcb2c61d97 .notion-title {
   font-size: 3em;
@@ -757,21 +766,6 @@ span[class*='_background'] {
 .notion-gallery-grid {
   grid-auto-rows: unset /* prev: 1fr */;
   border-top: none;
-}
-
-/**
- * Smaller titles
- */
-.notion-gallery-grid .notion-page-title-text {
-  font-size: 1.6em /* from 2em */;
-}
-/**
- * Revise gallery grid sizes to be better for smaller mobile sizes
- */
-.notion-gallery-grid {
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: var(--space-lg);
-  grid-auto-flow: row;
 }
 
 /**
@@ -1228,11 +1222,16 @@ main[tabindex='-1']:focus {
 /**
  * ========== Gallery Cards ========== 
  */
-/* Tighter grid at the About page project-grid gap */
 .notion-gallery-grid {
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 12px;
-  grid-auto-flow: row;
+  gap: 16px;
+  padding-top: 4px;
+}
+
+/* Fit columns to the space left by the sidebar. A single card can shrink
+   below 300px on a narrow phone without losing the page gutters. */
+.playground-grid,
+.notion-gallery-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 }
 
 .notion-gallery-grid .notion-page-icon-inline {
@@ -1288,9 +1287,14 @@ main[tabindex='-1']:focus {
   border-radius: 16px 16px 0 0;
   overflow: hidden;
   border-bottom: 1px solid var(--w-divider);
-  aspect-ratio: 16/9;
   background: var(--w-background);
   transition: border-color 0.3s ease;
+}
+
+/* react-notion-x fixes the height at 190px, overriding the cover ratio. */
+:is(.playground-grid, .notion-gallery-grid) .notion-collection-card-cover {
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
 
 .notion-collection-card-cover img {
@@ -1344,9 +1348,10 @@ main[tabindex='-1']:focus {
 }
 
 @media (hover: hover) {
-  .notion-collection-card[data-external-link]:hover
+  .notion-collection-card[data-external-link]:is(:hover, :focus-visible)
     .notion-page-title-text::after,
-  .notion-list-item[data-external-link]:hover .notion-list-item-title::after {
+  .notion-list-item[data-external-link]:is(:hover, :focus-within)
+    .notion-list-item-title::after {
     opacity: 1;
   }
 }
@@ -1395,9 +1400,31 @@ main[tabindex='-1']:focus {
   }
 }
 
+/* Keep the date and author together. The tag can wrap on its own
+   without leaving a trailing dot on the first line. */
+@media (max-width: 389px) {
+  .notion-collection-row-property:has(.notion-property-text)::after {
+    content: none;
+  }
+
+  .notion-collection-row-body {
+    column-gap: 0.4em;
+  }
+
+  .notion-collection-row-property:not(:last-child)::after {
+    margin-right: 0;
+  }
+}
+
 .notion-asset-caption {
   font-size: 0.82rem;
   color: var(--w-secondary);
+}
+
+/* These pages hide the large icon but still inherit its 48px top margin. */
+.auxiliary-page.notion-page-no-cover {
+  margin-top: 0 !important;
+  padding-top: 2rem !important;
 }
 
 /* Listing pages (/writing, /articles, …): section headings use the About

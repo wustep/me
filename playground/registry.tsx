@@ -312,8 +312,18 @@ export const playgroundSections: PlaygroundSection[] = [
     ]
   },
   {
-    title: 'Guides',
+    title: 'Education',
     items: [
+      {
+        title: 'Prompting',
+        url: '/prompting',
+        description:
+          "A field guide to prompting coding agents: what works, what doesn't, and why.",
+        summary: 'A field guide to prompting coding agents',
+        date: 'Apr 2026',
+        year: '2026',
+        source: 'https://github.com/wustep/me/tree/main/pages/prompting'
+      },
       {
         title: 'Nord Stage 4',
         url: '/playground/nordstage4',
@@ -333,16 +343,6 @@ export const playgroundSections: PlaygroundSection[] = [
         date: 'Oct 2026',
         year: '2026'
         // No `source`: wustep/ko2 is private, so a GitHub link would 404.
-      },
-      {
-        title: 'Prompting',
-        url: '/prompting',
-        description:
-          "A field guide to prompting coding agents: what works, what doesn't, and why.",
-        summary: 'A field guide to prompting coding agents',
-        date: 'Apr 2026',
-        year: '2026',
-        source: 'https://github.com/wustep/me/tree/main/pages/prompting'
       }
     ]
   }
