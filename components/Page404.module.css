@@ -1,13 +1,12 @@
 .page {
-  position: absolute;
-  inset: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
   background: var(--w-background);
   color: var(--w-primary);
   font-family: var(--font-sans);
-  overflow: hidden;
 }
 
 .content {
@@ -15,7 +14,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 2rem;
+  padding: 2rem 1rem;
   animation: fadeIn 800ms var(--ease-out-quart) both;
 }
 
@@ -147,11 +146,15 @@
   color: var(--w-secondary);
   font-size: 0.8rem;
   line-height: 1.6;
-  margin: 0 0 2rem;
+  margin: 0 0 1.25rem;
   animation: fadeIn 800ms var(--ease-out-quart) 450ms both;
 }
 
 .hints a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 0.25rem;
   color: var(--w-secondary);
 }
 
@@ -160,11 +163,28 @@
   color: var(--w-primary);
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
+.hints a:focus-visible,
+.homeLink:focus-visible {
+  outline: 2px solid var(--w-primary);
+  outline-offset: 2px;
+}
+
+@media (max-height: 480px) {
+  .content {
+    padding-block: 1rem;
+  }
+
+  .code {
+    font-size: 4rem;
+  }
+
+  .divider {
+    margin: 0.75rem 0;
+  }
+
+  .hints {
+    margin-bottom: 0.5rem;
+  }
 }
 
 .homeLink {

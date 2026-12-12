@@ -27,7 +27,7 @@ function CoverCell({ children }: { children: React.ReactNode }) {
       ref={ref}
       data-cover-cell=''
       data-animations-paused={inView ? undefined : ''}
-      className='notion-collection-card-cover aspect-video w-full [content-visibility:auto]'
+      className='notion-collection-card-cover w-full [content-visibility:auto]'
     >
       {children}
     </div>
@@ -139,11 +139,7 @@ export default function PlaygroundPage() {
       shareVideo={shareVideo('playground/og/playground')}
       shareImage={`${host}/playground/og/playground.png`}
     >
-      <p className='text-muted-foreground mb-8'>
-        A collection of interactive experiments, demos, and creative projects.
-      </p>
-
-      <div ref={gridRef} className='grid gap-6 md:grid-cols-2'>
+      <div ref={gridRef} className='playground-grid grid gap-5'>
         {projects.map((project) => (
           <div
             key={project.url}
@@ -175,7 +171,7 @@ export default function PlaygroundPage() {
                 />
               )}
             </CoverCell>
-            <div className='notion-collection-card-body p-4 flex-1'>
+            <div className='notion-collection-card-body flex-1'>
               {/* The /writing gallery cards' title scale (styles/wustep.css):
                   at 16px, Crimson read smaller than the 14px line under it. */}
               <h3 className='mb-1 text-[1.15rem] leading-[1.3] font-semibold tracking-[-0.01em]'>

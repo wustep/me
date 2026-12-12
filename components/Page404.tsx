@@ -58,17 +58,14 @@ export function Page404({ site, pageId, error }: types.PageProps) {
             Back home
           </a>
 
-          {config.isDev && (
+          {config.isDev && (error || pageId) && (
             <div className={styles.devError}>
               {error ? (
                 <p>{error.message}</p>
               ) : (
-                pageId && (
-                  <p>
-                    Notion page &ldquo;{pageId}&rdquo; is not publicly
-                    accessible.
-                  </p>
-                )
+                <p>
+                  Notion page &ldquo;{pageId}&rdquo; is not publicly accessible.
+                </p>
               )}
             </div>
           )}
