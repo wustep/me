@@ -279,16 +279,20 @@
    --notion-item-text-* tokens are near-black; after the fill is darkened
    they become unreadable. --notion-fg-color was never defined. */
 .dark-mode {
-  --notion-item-blue: var(--notion-blue_background);
-  --notion-item-orange: var(--notion-orange_background);
-  --notion-item-green: var(--notion-teal_background);
-  --notion-item-pink: var(--notion-pink_background);
-  --notion-item-brown: var(--notion-brown_background);
-  --notion-item-red: var(--notion-red_background);
-  --notion-item-yellow: var(--notion-yellow_background);
-  --notion-item-default: var(--notion-gray_background);
-  --notion-item-purple: var(--notion-purple_background);
-  --notion-item-gray: var(--notion-gray_background);
+  /* @wustep: chip fills at one lightness, each on the hue of its light-mode
+     chip, so a tag keeps its color in dark mode. The highlight backgrounds
+     they borrowed were near-gray: brown and gray had lost their hue, green
+     had turned teal, and default matched gray. */
+  --notion-item-blue: oklch(0.38 0.055 231.9);
+  --notion-item-orange: oklch(0.38 0.055 59.1);
+  --notion-item-green: oklch(0.38 0.055 145.3);
+  --notion-item-pink: oklch(0.38 0.055 349.8);
+  --notion-item-brown: oklch(0.38 0.03 44.8);
+  --notion-item-red: oklch(0.38 0.055 29.4);
+  --notion-item-yellow: oklch(0.38 0.055 85.7);
+  --notion-item-default: oklch(0.32 0 0);
+  --notion-item-purple: oklch(0.38 0.055 313.1);
+  --notion-item-gray: oklch(0.38 0 0);
 
   --notion-item-text-blue: rgb(186, 206, 214);
   --notion-item-text-orange: rgb(221, 192, 166);

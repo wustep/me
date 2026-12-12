@@ -273,13 +273,14 @@
   background: none !important;
   border: none;
   cursor: pointer;
-  color: inherit;
-  opacity: 0.45;
-  transition: opacity 200ms ease;
+  /* Secondary ink rather than 45% of the text color, which measured 2.5:1
+     on the light page. */
+  color: var(--w-secondary);
+  transition: color 200ms ease;
 }
 
 .homeBackButton:hover {
-  opacity: 1;
+  color: var(--w-primary);
 }
 
 .homeBackArrow {
