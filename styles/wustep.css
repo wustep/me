@@ -1235,10 +1235,13 @@ main[tabindex='-1']:focus {
 
 @media screen and (max-width: 768px) {
   /* Rows keep the page's gutters, so icons sit under the headings and dates
-     end at the column's right edge. They used to run to 6px off the screen. */
+     end at the column's right edge. They used to run to 6px off the screen.
+     The lists center themselves, so without a width of their own a short list
+     (Personal Essays, Updates) shrank to its text and drifted inward. */
   .notion-block-2bc5cb08cf2c8036a1e3cddcb2c61d97 .notion-collection,
   .notion-block-2bc5cb08cf2c8036a1e3cddcb2c61d97 .notion-list-view {
     min-width: 0 !important;
+    width: 100%;
   }
   /* Allow list item titles to wrap instead of being truncated */
   .notion-block-2bc5cb08cf2c8036a1e3cddcb2c61d97 .notion-list-item-title {
