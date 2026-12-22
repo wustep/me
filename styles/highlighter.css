@@ -1,0 +1,71 @@
+/**
+ * Selected text looks gone over with a highlighter. HighlighterPens sets
+ * `data-pen` on <html> and changes it after every selection; the pens and
+ * their order are in lib/highlighter.ts.
+ *
+ * The ink is fixed too, because a selection can run across anything: muted
+ * dates, colored links, white-on-purple buttons, syntax-highlighted code.
+ * Near-black on any of these pens is well past 7:1 in either theme
+ * (lib/__tests__/highlighter.test.ts checks).
+ */
+:root {
+  --pen: #fff06b;
+  --pen-ink: #1a1a1a;
+}
+
+:root[data-pen='pink'] {
+  --pen: #ffc4dd;
+}
+
+:root[data-pen='green'] {
+  --pen: #bdf5a8;
+}
+
+:root[data-pen='orange'] {
+  --pen: #ffd29e;
+}
+
+:root[data-pen='blue'] {
+  --pen: #b5e4ff;
+}
+
+/* The same pens with the lamp turned down: a page of the light ones would
+   glare on black. */
+.dark-mode {
+  --pen: #e9d74a;
+  --pen-ink: #0d0d0d;
+}
+
+:root[data-pen='pink'] .dark-mode {
+  --pen: #f0a3c4;
+}
+
+:root[data-pen='green'] .dark-mode {
+  --pen: #97d980;
+}
+
+:root[data-pen='orange'] .dark-mode {
+  --pen: #f0b672;
+}
+
+:root[data-pen='blue'] .dark-mode {
+  --pen: #8accf0;
+}
+
+/* High-contrast modes keep the system's own selection colors. */
+@media (forced-colors: none) {
+  /* The first selector is react-notion-x's own rule, which would otherwise
+     put its pale blue behind this ink on every Notion page. */
+  .notion *::selection,
+  ::selection {
+    background-color: var(--pen);
+    color: var(--pen-ink);
+    text-shadow: none;
+  }
+
+  /* A selected picture gets a light wash, so it can still be made out. */
+  .notion img::selection,
+  img::selection {
+    background-color: color-mix(in srgb, var(--pen) 40%, transparent);
+  }
+}

@@ -6,6 +6,8 @@ import 'prismjs/themes/prism-coy.css'
 import 'react-notion-x/src/styles.css'
 // global styles shared across the entire site
 import 'styles/globals.css'
+// @wustep: selected text looks highlighted, in a new color each time
+import 'styles/highlighter.css'
 // this might be better for dark mode
 // import 'prismjs/themes/prism-okaidia.css'
 // global style overrides for notion
@@ -23,6 +25,7 @@ import Head from 'next/head'
 import { useLayoutEffect } from 'react'
 
 import { SkipLink } from '@/components/SkipLink'
+import { HighlighterPens } from '@/components/wustep/HighlighterPens'
 import {
   OwnerModeProvider,
   useOwnerMode
@@ -87,6 +90,7 @@ export default function App({ Component, pageProps }: AppProps) {
         <Component {...pageProps} />
       </div>
       <ShyFavicon />
+      <HighlighterPens />
       <SiteAnalytics />
     </OwnerModeProvider>
   )
