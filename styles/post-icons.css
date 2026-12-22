@@ -18,6 +18,12 @@
   min-width: 0;
 }
 
+/* The row clips as well. Safari draws emoji a little larger than their box,
+   enough to lose the top of a jump, so let go while one is moving. */
+.notion-list-item:has([data-move]) {
+  overflow: visible;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-move] {
     animation: post-icon-nudge 420ms ease-in-out;
