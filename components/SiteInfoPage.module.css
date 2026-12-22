@@ -1,3 +1,15 @@
+/* The home page spaces its header with the intro grid's gap; here the header
+   stands alone, so it carries the same 48px / 24px itself. */
+.header {
+  margin-bottom: 48px;
+}
+
+@media (max-width: 600px) {
+  .header {
+    margin-bottom: 24px;
+  }
+}
+
 .article {
   font-family: var(--font-serif);
   font-size: 1.05rem;
@@ -28,7 +40,16 @@
 .article a {
   color: var(--about-accent);
   text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+  transition: text-decoration-color 160ms ease;
+}
+
+@media (hover: hover) {
+  .article a:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 .footerNav {
@@ -42,8 +63,11 @@
 
 .footerNav a {
   color: var(--about-muted);
+  transition: color 160ms ease;
 }
 
-.footerNav a:hover {
-  color: var(--about-accent);
+@media (hover: hover) {
+  .footerNav a:hover {
+    color: var(--about-accent);
+  }
 }
