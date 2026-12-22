@@ -1,0 +1,653 @@
+/**
+ * The moves a post's icon makes when you reach for it. PostIconMoves sets
+ * `data-move` on the icon's box and clears it when the animation ends; which
+ * icon makes which move is in lib/post-icon-moves.ts.
+ *
+ * Every move starts and ends at rest, plays once, and is sized in percentages
+ * of the icon's own box, so the 22px icon in a list and the 78px one at the
+ * top of a post make the same gesture.
+ */
+
+/* A row clips its title so a long one can end in an ellipsis, which would
+   also cut the top off a hop. Clip sideways only. (`clip`, unlike `hidden`,
+   leaves the other axis visible, but no longer lets the title shrink by
+   itself, hence the min-width.) */
+.notion-list-item-title {
+  overflow-x: clip;
+  overflow-y: visible;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-move] {
+    animation: post-icon-nudge 420ms ease-in-out;
+    /* How far away the icon is seen from, for the moves that turn it. */
+    --icon-depth: 90px;
+  }
+
+  .notion-page-icon-hero[data-move] {
+    --icon-depth: 320px;
+  }
+
+  [data-move='beat'] {
+    animation: post-icon-beat 900ms ease-in-out;
+  }
+
+  [data-move='chat'] {
+    animation: post-icon-chat 620ms ease-out;
+    /* From the tail of the bubble. */
+    transform-origin: 20% 90%;
+  }
+
+  [data-move='dab'] {
+    animation: post-icon-dab 800ms ease-in-out;
+  }
+
+  [data-move='dizzy'] {
+    animation: post-icon-dizzy 1100ms ease-in-out;
+    transform-origin: 50% 85%;
+  }
+
+  [data-move='drift'] {
+    animation: post-icon-drift 1500ms ease-in-out;
+  }
+
+  [data-move='fall'] {
+    animation: post-icon-fall 1300ms ease-in-out;
+    transform-origin: 50% 0%;
+  }
+
+  [data-move='grow'] {
+    animation: post-icon-grow 700ms ease-out;
+    transform-origin: 50% 88%;
+  }
+
+  [data-move='hop'] {
+    animation: post-icon-hop 760ms;
+    transform-origin: 50% 90%;
+  }
+
+  [data-move='inch'] {
+    animation: post-icon-inch 1300ms ease-in-out;
+    /* The head end stays put while the tail catches up. */
+    transform-origin: 0% 80%;
+  }
+
+  [data-move='jump'] {
+    animation: post-icon-jump 700ms;
+    transform-origin: 50% 95%;
+  }
+
+  [data-move='lumber'] {
+    animation: post-icon-lumber 1000ms ease-in-out;
+    transform-origin: 50% 95%;
+  }
+
+  [data-move='nod'] {
+    animation: post-icon-nod 960ms ease-in-out;
+    transform-origin: 50% 90%;
+  }
+
+  [data-move='open'] {
+    animation: post-icon-open 800ms ease-in-out;
+    /* On its spine. */
+    transform-origin: 14% 50%;
+  }
+
+  [data-move='peek'] {
+    animation: post-icon-peek 1000ms ease-out;
+    transform-origin: 50% 100%;
+  }
+
+  /* The turtle takes about four times as long as anyone else. */
+  [data-move='plod'] {
+    animation: post-icon-plod 3200ms linear;
+    transform-origin: 50% 85%;
+  }
+
+  [data-move='press'] {
+    animation: post-icon-press 420ms ease-out;
+  }
+
+  [data-move='rev'] {
+    animation: post-icon-rev 1000ms linear;
+    transform-origin: 80% 80%;
+  }
+
+  [data-move='roll'] {
+    animation: post-icon-roll 760ms;
+  }
+
+  [data-move='shiver'] {
+    animation: post-icon-shiver 700ms linear;
+    transform-origin: 50% 95%;
+  }
+
+  [data-move='toot'] {
+    animation: post-icon-toot 760ms ease-out;
+    transform-origin: 80% 60%;
+  }
+
+  [data-move='turn'] {
+    animation: post-icon-turn 900ms ease-in-out;
+  }
+
+  [data-move='type'] {
+    animation: post-icon-type 760ms steps(1, end);
+  }
+
+  [data-move='wave'] {
+    animation: post-icon-wave 900ms ease-in-out;
+    /* At the wrist. */
+    transform-origin: 72% 78%;
+  }
+
+  [data-move='whirr'] {
+    animation: post-icon-whirr 1000ms steps(1, end);
+    transform-origin: 50% 80%;
+  }
+}
+
+/* ❤️‍🩹 Lub-dub, lub-dub. */
+@keyframes post-icon-beat {
+  0%,
+  26%,
+  48%,
+  74%,
+  100% {
+    transform: none;
+  }
+  10%,
+  58% {
+    transform: scale(1.18);
+  }
+  18%,
+  66% {
+    transform: scale(1.04);
+  }
+  22%,
+  70% {
+    transform: scale(1.12);
+  }
+}
+
+/* 💬 Pops up and says two words. */
+@keyframes post-icon-chat {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: scale(0.82) rotate(-4deg);
+  }
+  50% {
+    transform: scale(1.12) rotate(3deg);
+  }
+  72% {
+    transform: scale(0.96);
+  }
+  86% {
+    transform: scale(1.05);
+  }
+}
+
+/* 🎨 Three brush strokes. */
+@keyframes post-icon-dab {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translate(-8%, 6%) rotate(-16deg);
+  }
+  45% {
+    transform: translate(8%, -6%) rotate(12deg);
+  }
+  70% {
+    transform: translate(-5%, 4%) rotate(-9deg);
+  }
+}
+
+/* 🤕 Sees stars. */
+@keyframes post-icon-dizzy {
+  0%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: translate(-7%, 2%) rotate(-13deg);
+  }
+  35% {
+    transform: translate(6%, 4%) rotate(11deg);
+  }
+  55% {
+    transform: translate(-5%, 2%) rotate(-8deg);
+  }
+  75% {
+    transform: translate(3%, 2%) rotate(5deg);
+  }
+}
+
+/* 😶‍🌫️ 💭 👻 Floats off a little way and thinks better of it. */
+@keyframes post-icon-drift {
+  0%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+  30% {
+    transform: translate(10%, -12%);
+    opacity: 0.75;
+  }
+  65% {
+    transform: translate(-8%, -7%);
+    opacity: 0.9;
+  }
+}
+
+/* 🍂 Comes down from its branch, side to side. */
+@keyframes post-icon-fall {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  12% {
+    transform: translate(0, 12%) rotate(8deg);
+    opacity: 0;
+  }
+  13% {
+    transform: translate(16%, -24%) rotate(-30deg);
+    opacity: 0;
+  }
+  32% {
+    transform: translate(-16%, -17%) rotate(26deg);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(13%, -9%) rotate(-20deg);
+  }
+  78% {
+    transform: translate(-7%, -3%) rotate(10deg);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* 📊 The bars come in from zero and overshoot. */
+@keyframes post-icon-grow {
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: scaleY(0.12);
+  }
+  58% {
+    transform: scaleY(1.14);
+  }
+  80% {
+    transform: scaleY(0.96);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* 🐇 Two hops. */
+@keyframes post-icon-hop {
+  0%,
+  46%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  8%,
+  54% {
+    transform: scale(1.08, 0.86);
+    animation-timing-function: ease-out;
+  }
+  26% {
+    transform: translateY(-22%) rotate(-9deg) scale(0.97, 1.04);
+    animation-timing-function: ease-in;
+  }
+  72% {
+    transform: translateY(-15%) rotate(-6deg);
+    animation-timing-function: ease-in;
+  }
+}
+
+/* 🐛 Starts a little way back and inches up to its place. */
+@keyframes post-icon-inch {
+  0% {
+    transform: none;
+  }
+  14% {
+    transform: translateX(16%);
+  }
+  30% {
+    transform: translateX(16%) scaleX(0.76) scaleY(1.1);
+  }
+  46% {
+    transform: translateX(8%);
+  }
+  64% {
+    transform: translateX(8%) scaleX(0.76) scaleY(1.1);
+  }
+  82%,
+  100% {
+    transform: none;
+  }
+}
+
+/* 🧑‍🎓 Graduated! */
+@keyframes post-icon-jump {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  16% {
+    transform: scale(1.08, 0.86);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  46% {
+    transform: translateY(-24%) rotate(7deg);
+    animation-timing-function: ease-in;
+  }
+  76% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  86% {
+    transform: scale(1.05, 0.93);
+    animation-timing-function: ease-out;
+  }
+}
+
+/* 🐻 Shifts its weight from one foot to the other. */
+@keyframes post-icon-lumber {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-6%) rotate(-9deg);
+  }
+  60% {
+    transform: translateX(6%) rotate(9deg);
+  }
+}
+
+/* 🎧 Four beats. */
+@keyframes post-icon-nod {
+  0%,
+  25%,
+  50%,
+  75%,
+  100% {
+    transform: none;
+  }
+  12%,
+  62% {
+    transform: translateY(7%) rotate(-8deg);
+  }
+  37%,
+  87% {
+    transform: translateY(7%) rotate(8deg);
+  }
+}
+
+/* Anything without a move of its own. */
+@keyframes post-icon-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-12%) rotate(-5deg);
+  }
+  75% {
+    transform: translateY(2%);
+  }
+}
+
+/* 📕 The cover swings open and shut. */
+@keyframes post-icon-open {
+  0%,
+  100% {
+    transform: perspective(var(--icon-depth)) rotateY(0deg);
+  }
+  45%,
+  55% {
+    transform: perspective(var(--icon-depth)) rotateY(-62deg);
+  }
+}
+
+/* 🫣 Ducks, then peeks back up over the edge. */
+@keyframes post-icon-peek {
+  0%,
+  100% {
+    transform: none;
+    clip-path: inset(-20% -20% -20% -20%);
+  }
+  18%,
+  34% {
+    transform: translateY(88%);
+    clip-path: inset(-20% -20% 88% -20%);
+  }
+  52%,
+  72% {
+    transform: translateY(48%);
+    clip-path: inset(-20% -20% 48% -20%);
+  }
+}
+
+/* 🐢 Four slow steps back up to its place. */
+@keyframes post-icon-plod {
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: translateX(20%);
+  }
+  23% {
+    transform: translateX(17%) rotate(-3deg);
+  }
+  34% {
+    transform: translateX(15%) rotate(2deg);
+  }
+  45% {
+    transform: translateX(12%) rotate(-3deg);
+  }
+  56% {
+    transform: translateX(10%) rotate(2deg);
+  }
+  67% {
+    transform: translateX(7%) rotate(-3deg);
+  }
+  78% {
+    transform: translateX(5%) rotate(2deg);
+  }
+  89% {
+    transform: translateX(2%) rotate(-3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ▶️ Gets pressed. */
+@keyframes post-icon-press {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: scale(0.8);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+}
+
+/* 🏍️ Revs, then pops a wheelie. */
+@keyframes post-icon-rev {
+  0%,
+  100% {
+    transform: none;
+  }
+  6%,
+  18%,
+  30% {
+    transform: translate(1.5%, -2.5%);
+  }
+  12%,
+  24%,
+  36% {
+    transform: translate(-1.5%, 1%);
+  }
+  58%,
+  72% {
+    transform: rotate(20deg);
+  }
+  88% {
+    transform: rotate(-2deg);
+  }
+}
+
+/* 🎲 One full turn in the air, and a bounce. */
+@keyframes post-icon-roll {
+  0% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  34% {
+    transform: translateY(-24%) rotate(190deg);
+    animation-timing-function: ease-in;
+  }
+  64% {
+    transform: rotate(350deg);
+    animation-timing-function: ease-out;
+  }
+  80% {
+    transform: translateY(-8%) rotate(366deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* ☃️ Brr. */
+@keyframes post-icon-shiver {
+  0%,
+  100% {
+    transform: none;
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateX(-4%) rotate(-1.5deg);
+  }
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translateX(4%) rotate(1.5deg);
+  }
+}
+
+/* 🎺 Two short, one long. */
+@keyframes post-icon-toot {
+  0%,
+  22%,
+  44%,
+  100% {
+    transform: none;
+  }
+  11%,
+  33% {
+    transform: rotate(7deg) scale(1.08);
+  }
+  58%,
+  78% {
+    transform: rotate(14deg) scale(1.16);
+  }
+}
+
+/* 🪞 👤 All the way round to face you again. */
+@keyframes post-icon-turn {
+  from {
+    transform: perspective(var(--icon-depth)) rotateY(0deg);
+  }
+  to {
+    transform: perspective(var(--icon-depth)) rotateY(360deg);
+  }
+}
+
+/* 🧑‍💻 💻 Clackety-clack. */
+@keyframes post-icon-type {
+  0%,
+  20%,
+  34%,
+  60%,
+  74%,
+  100% {
+    transform: none;
+  }
+  10%,
+  48% {
+    transform: translate(-3%, 4%);
+  }
+  27%,
+  67%,
+  86% {
+    transform: translate(3%, 4%);
+  }
+}
+
+/* 👋 */
+@keyframes post-icon-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  15%,
+  45%,
+  75% {
+    transform: rotate(17deg);
+  }
+  30%,
+  60% {
+    transform: rotate(-11deg);
+  }
+}
+
+/* 🤖 Moves in right angles and round numbers. */
+@keyframes post-icon-whirr {
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: rotate(-10deg);
+  }
+  26% {
+    transform: rotate(-10deg) translateY(-8%);
+  }
+  40% {
+    transform: none;
+  }
+  54% {
+    transform: rotate(10deg);
+  }
+  68% {
+    transform: rotate(10deg) translateY(-8%);
+  }
+  82%,
+  100% {
+    transform: none;
+  }
+}

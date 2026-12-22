@@ -43,6 +43,7 @@ import { PageAside } from './PageAside'
 import { PageHead } from './PageHead'
 import styles from './styles.module.css'
 import { Comments } from './wustep/Comments'
+import { PostIconMoves } from './wustep/PostIconMoves'
 import { WustepFooter } from './wustep/WustepFooter'
 
 function NotionLegacyImage(props: React.ComponentProps<typeof Image>) {
@@ -391,6 +392,8 @@ export function NotionPage({
 
       {isLiteMode && <BodyClassName className='notion-lite' />}
       {isDarkMode && <BodyClassName className='dark-mode' />}
+
+      <PostIconMoves />
 
       <NotionRenderer
         bodyClassName={cn(

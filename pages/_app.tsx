@@ -16,6 +16,8 @@ import 'styles/prism-theme.css'
 import 'styles/applause.css'
 // @wustep: overides
 import 'styles/wustep.css'
+// @wustep: the moves post icons make when you point at them
+import 'styles/post-icons.css'
 
 import type { AppProps } from 'next/app'
 import { Analytics, type BeforeSendEvent } from '@vercel/analytics/react'
