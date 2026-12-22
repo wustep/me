@@ -16,6 +16,7 @@ import { LabsButton } from './wustep/LabsButton'
 import { Illustration } from './wustep/lenses/illustrations'
 import { OwnerModeToggle } from './wustep/OwnerModeToggle'
 import { PianoPhrase } from './wustep/PianoPhrase'
+import { ScriptOhio } from './wustep/ScriptOhio'
 import { ThemeToggle } from './wustep/ThemeToggle'
 
 export { bioText } from '@/lib/site-identity'
@@ -315,6 +316,10 @@ export function AboutPage() {
                   >
                     {company.company}
                   </a>
+                ) : company.icon === 'osu' ? (
+                  <ScriptOhio className={styles.workCompany}>
+                    {company.company}
+                  </ScriptOhio>
                 ) : (
                   <span className={styles.workCompany}>{company.company}</span>
                 )}

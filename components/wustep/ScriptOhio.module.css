@@ -1,0 +1,97 @@
+/* Scarlet for the band and brass for the sousaphone, each lifted in dark
+   mode so the dots stay as distinct as they are on white. */
+.stage {
+  --ohio-band: #ba0c2f;
+  --ohio-brass: #b27a00;
+  position: relative;
+  display: inline-flex;
+}
+
+:global(body.dark-mode) .stage {
+  --ohio-band: #f4526a;
+  --ohio-brass: #efc14a;
+}
+
+/* Looks like the text it stands in for. `.stage` raises the specificity past
+   the button reset without needing to know which one is loaded. */
+.stage .name {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  /* The same hint as the phrases in the bio, but only once you point at it. */
+  text-decoration: underline dotted transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 300ms ease,
+    text-decoration-color 200ms ease;
+}
+
+/* A comfortable target for a finger, without moving anything. */
+.name::after {
+  content: '';
+  position: absolute;
+  inset: -12px -10px -12px -34px;
+}
+
+@media (hover: hover) {
+  .stage .name:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.name:focus-visible {
+  outline: 2px solid var(--about-accent, currentColor);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* Clear the field, but keep the button focusable and in place. */
+.stage .name[data-hidden] {
+  opacity: 0;
+}
+
+.field {
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  margin-top: -25px;
+  /* Under the Block O, so the band comes out from behind it. */
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 350ms ease;
+}
+
+.field[data-leaving] {
+  opacity: 0;
+}
+
+.marcher {
+  fill: var(--ohio-band);
+}
+
+.sousaphone {
+  fill: var(--ohio-brass);
+}
+
+/* Nobody marches, so the finished word fades in instead. */
+@media (prefers-reduced-motion: reduce) {
+  .field {
+    animation: arrive 350ms ease;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
