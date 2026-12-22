@@ -1,0 +1,4 @@
+.phrase[role='button'] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}

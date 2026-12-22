@@ -11,6 +11,7 @@ import { useDarkMode } from '@/lib/use-dark-mode'
 
 import styles from './AboutPage.module.css'
 import { AgentOnly } from './AgentOnly'
+import { DeckPhrase } from './wustep/DeckPhrase'
 import { DesignButton } from './wustep/DesignButton'
 import { LabsButton } from './wustep/LabsButton'
 import { Illustration } from './wustep/lenses/illustrations'
@@ -19,6 +20,9 @@ import { PianoPhrase } from './wustep/PianoPhrase'
 import { ThemeToggle } from './wustep/ThemeToggle'
 
 export { bioText } from '@/lib/site-identity'
+
+const FAVORITE_DECKBUILDERS =
+  'Favorites: Slay the Spire 1\u00A0&\u00A02, Monster Train, Balatro'
 
 function Tooltip({
   children,
@@ -267,11 +271,13 @@ export function AboutPage() {
               <span className={styles.bioHint}>Toledo, Ohio</span>
             </Tooltip>
             , and live in San Francisco now. I also enjoy{' '}
-            <Tooltip
-              inline
-              label='Favorites: Slay the Spire 1 & 2, Monster Train, Balatro'
-            >
-              <span className={styles.bioHint}>roguelike deckbuilders</span>
+            <Tooltip inline label={FAVORITE_DECKBUILDERS}>
+              <DeckPhrase
+                className={styles.bioHint}
+                note={FAVORITE_DECKBUILDERS}
+              >
+                roguelike deckbuilders
+              </DeckPhrase>
             </Tooltip>
             ,{' '}
             <PianoPhrase

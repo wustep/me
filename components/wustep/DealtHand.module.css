@@ -1,0 +1,423 @@
+/* The page goes dark behind the hand in either theme, as the games do it, so
+   everything outside the cards is light on dark throughout. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(20px, env(safe-area-inset-top)) 16px
+    max(20px, env(safe-area-inset-bottom));
+  background: rgba(13, 12, 11, 0.87);
+  animation: fadeIn 220ms ease both;
+}
+
+.overlay[data-state='closed'] {
+  animation: fadeOut 160ms ease both;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  outline: none;
+  color: #f4f0e8;
+}
+
+/* Without this the cards would be gone before the page has faded back in. */
+.content[data-state='closed'] {
+  animation: fadeOut 160ms ease both;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.note {
+  margin: 4px 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  color: #b9b3a8;
+}
+
+.hand {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 22px;
+  margin: 40px 0 38px;
+  padding: 0;
+  list-style: none;
+}
+
+/* A slot is where a card lies, fanned a little; the card inside turns over. */
+.slot {
+  --lean: 0deg;
+  --drop: 0px;
+  perspective: 900px;
+  transform: translateY(var(--drop)) rotate(var(--lean));
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.slot:nth-child(1) {
+  --lean: -4deg;
+  --drop: 9px;
+}
+
+.slot:nth-child(3) {
+  --lean: 4deg;
+  --drop: 9px;
+  --turn: 2;
+}
+
+.slot:nth-child(2) {
+  --turn: 1;
+}
+
+@media (hover: hover) {
+  .slot:hover {
+    z-index: 1;
+    transform: translateY(-12px) scale(1.04);
+  }
+
+  /* Reach back down to where the card was, so that one pointed at by its
+     bottom edge does not rise out from under the pointer and drop again. */
+  .slot:hover .card::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 -16px;
+  }
+}
+
+.slot:focus-within:has(:focus-visible) {
+  z-index: 1;
+  transform: translateY(-12px) scale(1.04);
+}
+
+.slot:active {
+  transform: translateY(-6px) scale(1.01);
+  transition-duration: 80ms;
+}
+
+.card {
+  --card-paper: #fffdf8;
+  --card-ink: #26231f;
+  --card-line: rgba(38, 35, 31, 0.16);
+  --card-wash: 13%;
+  position: relative;
+  display: block;
+  width: 186px;
+  height: 262px;
+  transform-style: preserve-3d;
+  border-radius: 14px;
+  color: var(--card-ink);
+  text-decoration: none;
+}
+
+.card:focus-visible {
+  outline: 2px solid #f4f0e8;
+  outline-offset: 4px;
+}
+
+/* Deep enough for the white cost and the colored type label to hold 4.5:1. */
+.attack {
+  --card-type: #b23f2b;
+}
+
+.skill {
+  --card-type: #1f7462;
+}
+
+.power {
+  --card-type: #6a4fb3;
+}
+
+:global(body.dark-mode) .card {
+  --card-paper: #201e1b;
+  --card-ink: #f1ece2;
+  --card-line: rgba(241, 236, 226, 0.18);
+  --card-wash: 24%;
+}
+
+:global(body.dark-mode) .attack {
+  --card-type: #f08a73;
+}
+
+:global(body.dark-mode) .skill {
+  --card-type: #5fc2aa;
+}
+
+:global(body.dark-mode) .power {
+  --card-type: #b09bf0;
+}
+
+.face,
+.back {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+}
+
+.face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 12px 14px;
+  border: 1px solid var(--card-line);
+  background: var(--card-paper);
+}
+
+/* Face down: the site's turtle on a plain ink back. */
+.back {
+  transform: rotateY(180deg);
+  border: 6px solid #f4f0e8;
+  background: #2b2824 url('/favicon-192x192.png') center 46% / 72px no-repeat;
+}
+
+.cost {
+  position: absolute;
+  top: -11px;
+  left: -11px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--card-paper);
+  border-radius: 50%;
+  background: var(--card-type);
+  color: var(--card-paper);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.title {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 38px;
+  padding: 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.art {
+  position: relative;
+  width: 100%;
+  height: 92px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: color-mix(
+    in oklab,
+    var(--card-type) var(--card-wash),
+    var(--card-paper)
+  );
+}
+
+.art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The one piece of lens art that gets its color from the lens deck's CSS. */
+.art [data-anim-target='bubble'] {
+  fill: var(--card-type);
+}
+
+.type {
+  margin-top: 9px;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--card-type);
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  line-height: 1.38;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.text strong {
+  font-weight: 600;
+  color: var(--card-type);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.action {
+  min-width: 96px;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid rgba(244, 240, 232, 0.32);
+  border-radius: 20px;
+  background: rgba(244, 240, 232, 0.06);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #f4f0e8;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    transform 120ms ease;
+}
+
+@media (hover: hover) {
+  .action:hover {
+    background: rgba(244, 240, 232, 0.16);
+  }
+}
+
+.action:active {
+  transform: scale(0.97);
+}
+
+.action:focus-visible {
+  outline: 2px solid #f4f0e8;
+  outline-offset: 3px;
+}
+
+/* Two cards and then one, still fanned, on a phone. */
+@media (max-width: 640px) {
+  .hand {
+    gap: 18px 14px;
+    margin: 28px 0 26px;
+  }
+
+  .card {
+    width: min(160px, calc(50vw - 27px));
+    height: 236px;
+  }
+
+  .art {
+    height: 74px;
+  }
+
+  .text {
+    font-size: 0.77rem;
+  }
+
+  .slot:nth-child(1),
+  .slot:nth-child(2) {
+    --drop: 0px;
+  }
+
+  .slot:nth-child(1) {
+    --lean: -2.5deg;
+  }
+
+  .slot:nth-child(2) {
+    --lean: 2.5deg;
+  }
+
+  .slot:nth-child(3) {
+    --lean: -1deg;
+    --drop: 0px;
+  }
+}
+
+/* Short windows: a small phone, or a laptop with the zoom up. */
+@media (max-height: 700px) {
+  .hand {
+    margin: 22px 0 20px;
+  }
+}
+
+@media (max-width: 640px) and (max-height: 700px) {
+  .hand {
+    row-gap: 14px;
+  }
+
+  .card {
+    height: 214px;
+  }
+
+  .art {
+    height: 58px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slot {
+    animation: fly 460ms cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
+    animation-delay: calc(var(--turn, 0) * 90ms + 60ms);
+  }
+
+  .card {
+    animation: turnOver 420ms cubic-bezier(0.35, 0, 0.25, 1) backwards;
+    animation-delay: calc(var(--turn, 0) * 90ms + 300ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot,
+  .action {
+    transition: none;
+  }
+}
+
+/* A card in the air ignores the pointer. They all leave from under it, and the
+   last one off would otherwise still count as hovered once it had landed. */
+@keyframes fly {
+  from {
+    pointer-events: none;
+    transform: translate(var(--from-x, 0), var(--from-y, 0)) rotate(-24deg)
+      scale(0.18);
+  }
+
+  to {
+    pointer-events: none;
+  }
+}
+
+@keyframes turnOver {
+  from {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
