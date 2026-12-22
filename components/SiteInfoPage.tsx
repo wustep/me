@@ -7,6 +7,7 @@ import { AgentOnlyLink } from '@/components/AgentOnly'
 import { ThemeToggle } from '@/components/wustep/ThemeToggle'
 import { github, host, linkedin, name, x } from '@/lib/config'
 import { shareCardMeta, shareCardUrl } from '@/lib/share-card'
+import { useDarkMode } from '@/lib/use-dark-mode'
 
 import styles from './SiteInfoPage.module.css'
 
@@ -21,22 +22,16 @@ export function SiteInfoPage({
   path: string
   children: React.ReactNode
 }) {
-  const [isDark, setIsDark] = React.useState(true)
+  const [hasMounted, setHasMounted] = React.useState(false)
+  const { isDarkMode, toggleDarkMode } = useDarkMode()
   const canonicalUrl = `${host}${path}`
   const pageTitle = `${title} · ${name}`
   // Each info page has its own card at public/og/<path>.png.
   const shareImage = shareCardUrl(path.slice(1))
 
   React.useEffect(() => {
-    try {
-      const saved = localStorage.getItem('darkMode')
-      if (saved !== null) setIsDark(JSON.parse(saved) as boolean)
-    } catch {}
+    setHasMounted(true)
   }, [])
-
-  React.useEffect(() => {
-    localStorage.setItem('darkMode', JSON.stringify(isDark))
-  }, [isDark])
 
   return (
     <>
@@ -54,12 +49,10 @@ export function SiteInfoPage({
         <meta name='twitter:title' content={pageTitle} />
         <meta name='twitter:description' content={description} />
       </Head>
-      <main
-        className={`${aboutStyles.page} ${isDark ? aboutStyles.dark : aboutStyles.light}`}
-      >
+      <main className={aboutStyles.page}>
         <div className={aboutStyles.glow} aria-hidden='true' />
         <div className={aboutStyles.container}>
-          <header className={aboutStyles.header}>
+          <header className={`${aboutStyles.header} ${styles.header}`}>
             <div className={aboutStyles.headerLeft}>
               <Link href='/' className={aboutStyles.wordmark}>
                 <h1 className={aboutStyles.nameRow}>{name}</h1>
@@ -68,8 +61,8 @@ export function SiteInfoPage({
             </div>
             <nav className={aboutStyles.nav} aria-label='Social'>
               <ThemeToggle
-                isDark={isDark}
-                onToggle={() => setIsDark(!isDark)}
+                isDark={hasMounted ? isDarkMode : false}
+                onToggle={toggleDarkMode}
                 className={aboutStyles.themeToggle}
               />
               {x && (

@@ -29,6 +29,10 @@ const DIGIT = /\d/
 /** Elisions that start with an apostrophe, not an opening quote: decades
  *  ('90s) and dropped letters ('em, 'til, 'tis, 'twas, 'cause, rock 'n' roll). */
 const ELISION = /^(?:\d\ds?|em|til|tis|twas|cause|n)(?![\p{L}\p{N}])/iu
+/** An opening quote before a two-digit year that nothing closes: the wrong-way
+ *  apostrophe autocorrect leaves in "aug ‘26". */
+const UNCLOSED_YEAR = /^\d\ds?(?![\p{L}\p{N}])(?!.*['’](?!\p{L}))/su
+const QUOTES = /["'‘]/
 
 /**
  * Curl the straight quotes in `chars` in place. `locked[i]` marks a character
@@ -42,6 +46,13 @@ function curl(chars: string[], locked?: boolean[]): boolean {
 
   for (let i = 0; i < chars.length; i++) {
     const char = chars[i]
+    if (char === OPEN_SINGLE && !locked?.[i]) {
+      if (UNCLOSED_YEAR.test(chars.slice(i + 1).join(''))) {
+        chars[i] = APOSTROPHE
+        changed = true
+      }
+      continue
+    }
     if ((char !== '"' && char !== "'") || locked?.[i]) continue
 
     const prev = i > 0 ? chars[i - 1]! : ''
@@ -87,9 +98,10 @@ function curl(chars: string[], locked?: boolean[]): boolean {
   return changed
 }
 
-/** Curl the straight quotes and apostrophes in a plain string. */
+/** Curl the straight quotes and apostrophes in a plain string, and turn round
+ *  a year's apostrophe that was typed as an opening quote. */
 export function smartenQuotes(text: string): string {
-  if (!text.includes('"') && !text.includes("'")) return text
+  if (!QUOTES.test(text)) return text
   // Split by UTF-16 unit, not code point: replacements keep string indexes.
   const chars = text.split('')
   return curl(chars) ? chars.join('') : text
@@ -109,8 +121,7 @@ export function smartenDecorations(decorations: Decoration[]): Decoration[] {
   if (
     !decorations.some(
       (decoration) =>
-        typeof decoration?.[0] === 'string' &&
-        (decoration[0].includes('"') || decoration[0].includes("'"))
+        typeof decoration?.[0] === 'string' && QUOTES.test(decoration[0])
     )
   ) {
     return decorations

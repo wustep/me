@@ -14,6 +14,13 @@ const MAX_WHITE_KEYS = 28
 // right edge of these positions. None follow E (2) or B (6).
 const BLACK_AFTER = new Set([0, 1, 3, 4, 5])
 
+// The chord is rolled: E, then G#, then B. Negative, so the resting cover shows
+// all three notes mid-press (see .bar in the stylesheet).
+const NOTE_DELAY = { E: '-0.94s', 'G#': '-0.74s', B: '-0.54s' } as const
+
+const delayStyle = (delay: string | undefined) =>
+  ({ '--delay': delay }) as CSSProperties
+
 // Build a keyboard with `whiteKeys` keys and an E-major chord (E, G#, B)
 // highlighted on a near-central octave, so the rising notes stay centered
 // regardless of how many keys fit.
@@ -25,23 +32,29 @@ function buildKeyboard(whiteKeys: number) {
   const bIdx = base + 6
   const gSharpOffset = base + 4 // black key on the right edge of G
 
-  const blackKeys: { offset: number; pressed: boolean }[] = []
+  const blackKeys: { offset: number; delay?: string }[] = []
   for (let i = 0; i < whiteKeys - 1; i++) {
     if (BLACK_AFTER.has(i % 7)) {
-      blackKeys.push({ offset: i, pressed: i === gSharpOffset })
+      blackKeys.push({
+        offset: i,
+        delay: i === gSharpOffset ? NOTE_DELAY['G#'] : undefined
+      })
     }
   }
 
   // Bars sit over the chord notes. `whiteIdx` is for white keys; the black bar
-  // uses `blackOffset` (matches a black key's offset). Order = E, G#, B so the
-  // per-bar heights in CSS (:nth-child) line up.
+  // uses `blackOffset` (matches a black key's offset).
   const bars = [
-    { key: 'E', whiteIdx: eIdx, accent: false },
-    { key: 'G#', blackOffset: gSharpOffset, accent: true },
-    { key: 'B', whiteIdx: bIdx, accent: false }
+    { delay: NOTE_DELAY.E, whiteIdx: eIdx, accent: false },
+    { delay: NOTE_DELAY['G#'], blackOffset: gSharpOffset, accent: true },
+    { delay: NOTE_DELAY.B, whiteIdx: bIdx, accent: false }
   ]
+  const pressedWhites = new Map<number, string>([
+    [eIdx, NOTE_DELAY.E],
+    [bIdx, NOTE_DELAY.B]
+  ])
 
-  return { pressedWhites: new Set([eIdx, bIdx]), blackKeys, bars }
+  return { pressedWhites, blackKeys, bars }
 }
 
 export function MidiVisualizerCover() {
@@ -91,7 +104,8 @@ export function MidiVisualizerCover() {
                   width: `${barWidth}%`,
                   // Corner radius in cqw (= % of cover width); ~1/4 the bar
                   // width for a gently rounded note rather than a full pill.
-                  '--r': `${barWidth / 4}cqw`
+                  '--r': `${barWidth / 4}cqw`,
+                  '--delay': bar.delay
                 } as CSSProperties
               }
             />
@@ -107,6 +121,7 @@ export function MidiVisualizerCover() {
                 styles.white,
                 pressedWhites.has(i) ? styles.whitePressed : ''
               ].join(' ')}
+              style={delayStyle(pressedWhites.get(i))}
             />
           ))}
         </div>
@@ -117,9 +132,13 @@ export function MidiVisualizerCover() {
               key={i}
               className={[
                 styles.black,
-                bk.pressed ? styles.blackPressed : ''
+                bk.delay ? styles.blackPressed : ''
               ].join(' ')}
-              style={{ left: `${left}%`, width: `${blackWidthPct}%` }}
+              style={{
+                left: `${left}%`,
+                width: `${blackWidthPct}%`,
+                ...delayStyle(bk.delay)
+              }}
             />
           )
         })}

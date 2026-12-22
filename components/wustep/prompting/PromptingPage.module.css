@@ -114,7 +114,9 @@
   transition: opacity 200ms ease;
 }
 
-.homeBackButton:hover {
+/* Full strength on focus too: the fade was dimming the focus ring. */
+.homeBackButton:hover,
+.homeBackButton:focus-visible {
   opacity: 1;
 }
 

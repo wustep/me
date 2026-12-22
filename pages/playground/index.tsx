@@ -174,9 +174,9 @@ export default function PlaygroundPage() {
             <div className='notion-collection-card-body flex-1'>
               {/* The /writing gallery cards' title scale (styles/wustep.css):
                   at 16px, Crimson read smaller than the 14px line under it. */}
-              <h3 className='mb-1 text-[1.15rem] leading-[1.3] font-semibold tracking-[-0.01em]'>
+              <h2 className='mb-1 text-[1.15rem] leading-[1.3] font-semibold tracking-[-0.01em]'>
                 {project.title}
-              </h3>
+              </h2>
               <p className='text-sm text-muted-foreground'>
                 {project.summary ?? plainDescription(project.description)}
               </p>

@@ -32,6 +32,7 @@ import {
 } from '@/lib/playground-sidebar'
 import { type ShareVideo } from '@/lib/share-card'
 import { useDarkMode } from '@/lib/use-dark-mode'
+import { cn } from '@/lib/utils'
 
 type PlaygroundThemeContextValue = {
   hasMounted: boolean
@@ -158,9 +159,13 @@ function LayoutContent({
     <SidebarInset className='bg-background'>
       <header className='owner-mode-toggle-reveal-group flex h-[55px] shrink-0 items-center gap-2 border-b px-4 pr-3 bg-background'>
         <SidebarTrigger className='-ml-1' />
+        {/* The grid's only crumb is hidden on phones, so its rule goes too. */}
         <Separator
           orientation='vertical'
-          className='mr-2 data-[orientation=vertical]:h-4'
+          className={cn(
+            'mr-2 data-[orientation=vertical]:h-4',
+            !breadcrumbs?.length && 'hidden md:block'
+          )}
         />
         <Breadcrumb>
           <BreadcrumbList>
@@ -191,23 +196,23 @@ function LayoutContent({
         </Breadcrumb>
         <div className='relative ml-auto flex items-center gap-2'>
           {openHref ? (
-            <a
-              href={openHref}
-              target='_blank'
-              rel='noreferrer'
-              aria-label='Open in its own tab'
-              title='Open in its own tab'
-              className='playground-action-button relative inline-flex h-8 w-8 items-center justify-center rounded-md after:absolute after:-inset-1.5'
-            >
-              <ExternalLink className='h-4 w-4' aria-hidden='true' />
-            </a>
-          ) : (
-            <span aria-hidden='true' className='inline-flex h-8 w-8' />
-          )}
-          <Separator
-            orientation='vertical'
-            className='data-[orientation=vertical]:h-4'
-          />
+            <>
+              <a
+                href={openHref}
+                target='_blank'
+                rel='noreferrer'
+                aria-label='Open in its own tab'
+                title='Open in its own tab'
+                className='playground-action-button relative inline-flex h-8 w-8 items-center justify-center rounded-md after:absolute after:-inset-1.5'
+              >
+                <ExternalLink className='h-4 w-4' aria-hidden='true' />
+              </a>
+              <Separator
+                orientation='vertical'
+                className='data-[orientation=vertical]:h-4'
+              />
+            </>
+          ) : null}
           <Link
             href='/'
             className='playground-home-button playground-action-button relative inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors after:absolute after:-inset-1.5'

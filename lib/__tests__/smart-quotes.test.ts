@@ -51,6 +51,16 @@ describe('smartenQuotes', () => {
     expect(smartenQuotes("in the 1990's")).toBe('in the 1990’s')
   })
 
+  it('turns round an apostrophe typed as an opening quote before a year', () => {
+    expect(smartenQuotes('aug ‘26')).toBe('aug ’26')
+    expect(smartenDecorations([['jan ‘25']])).toEqual([['jan ’25']])
+    expect(smartenQuotes('since ‘90s radio, it’s changed')).toBe(
+      'since ’90s radio, it’s changed'
+    )
+    // A quotation that happens to open with a number keeps its quotes.
+    expect(smartenQuotes('‘90s radio’ stations')).toBe('‘90s radio’ stations')
+  })
+
   it('leaves foot and inch marks straight', () => {
     expect(smartenQuotes('he is 6\'2" tall')).toBe('he is 6\'2" tall')
   })

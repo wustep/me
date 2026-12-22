@@ -35,7 +35,9 @@
   font-size: clamp(6rem, 15vw, 10rem);
   letter-spacing: 0.08em;
   line-height: 1;
-  margin: 0;
+  /* Letter-spacing also trails the last digit, which pushed the number left
+     of the column it's centered on. */
+  margin: 0 -0.08em 0 0;
   color: var(--w-primary);
   opacity: 0.12;
   user-select: none;
@@ -163,6 +165,14 @@
   color: var(--w-primary);
 }
 
+/* ErrorPage's button pair. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
 .hints a:focus-visible,
 .homeLink:focus-visible {
   outline: 2px solid var(--w-primary);
@@ -204,7 +214,8 @@
   transition:
     color 200ms ease,
     border-color 200ms ease,
-    background 200ms ease;
+    background 200ms ease,
+    scale 120ms ease-out;
   animation: fadeIn 800ms var(--ease-out-quart) 500ms both;
 }
 
@@ -212,6 +223,11 @@
   color: var(--w-primary);
   border-color: var(--w-divider-hover);
   background: var(--w-surface);
+}
+
+/* `scale`, not `transform`: the entrance's fill owns `transform`. */
+.homeLink:active {
+  scale: 0.97;
 }
 
 .homeLink svg {

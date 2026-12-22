@@ -27,7 +27,7 @@ import {
 import { pinStarred } from '@/lib/sidebar-sections'
 import { type PlaygroundEntry, playgroundSections } from '@/playground/registry'
 
-const defaultDescription = "Welcome to Stephen's code playground."
+const defaultDescription = 'Welcome to Stephen’s code playground.'
 
 type AboutInfo = Pick<
   PlaygroundEntry,
@@ -227,7 +227,7 @@ export function PlaygroundSidebar({
           <Link href='/playground' aria-label='Playground home'>
             <ImLab className='playground-sidebar-lab size-4' />
           </Link>
-          <div className='leading-tight flex items-center gap-1 align-baseline'>
+          <div className='flex items-baseline gap-1 leading-tight'>
             <Link href='/playground' className='text-sm font-semibold'>
               Playground
             </Link>
@@ -243,6 +243,8 @@ export function PlaygroundSidebar({
         </div>
       </SidebarHeader>
       <PersistentSidebarContent
+        role='navigation'
+        aria-label='Playground'
         onMouseLeave={() => setPreviewItem(null)}
         onBlur={handleMenuBlur}
       >

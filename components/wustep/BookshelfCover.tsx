@@ -26,7 +26,9 @@ export function BookshelfCover() {
           />
         ))}
       </div>
-      <h3 className={styles.title}>Bookshelf</h3>
+      <p className={styles.title} aria-hidden='true'>
+        Bookshelf
+      </p>
     </div>
   )
 }

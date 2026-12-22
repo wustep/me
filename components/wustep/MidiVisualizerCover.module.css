@@ -38,8 +38,11 @@
   border-radius: var(--r, 999px) var(--r, 999px) 0 0;
   will-change: transform, opacity, border-radius;
   /* Declared up front and paused so hovering out/in pauses and resumes the
-     notes mid-rise instead of restarting them from the bottom each time. */
-  animation: rise 2.6s linear infinite;
+     notes mid-rise instead of restarting them from the bottom each time.
+     --delay (set inline, on a bar and on its key) rolls the chord. It's
+     negative, so at rest the notes are already mid-press instead of leaving
+     the stage empty, and hover plays on from there. */
+  animation: rise 2.6s linear var(--delay, 0s) infinite;
   animation-play-state: paused;
 }
 
@@ -56,19 +59,6 @@
    heights would make taller notes travel faster over the same duration. */
 .bar {
   height: 62%;
-}
-
-/* Staggered starts so the three notes don't rise in lockstep. The delays live
-   on the base rules (not the hover rules) so they're part of the paused
-   timeline that hover simply resumes. */
-.bar:nth-child(1) {
-  animation-delay: 0s;
-}
-.bar:nth-child(2) {
-  animation-delay: 0.05s;
-}
-.bar:nth-child(3) {
-  animation-delay: 0.1s;
 }
 
 /* Hover / focus only flips the timeline to running — the notes and the synced
@@ -139,8 +129,8 @@
   }
 }
 
-/* Pressed key sync — released at 0%/100% so a paused keyboard reads as idle,
-   then pressed across phase 1 (note held) and released through phase 2. */
+/* Pressed key sync: down across phase 1 (note held), released through
+   phase 2. */
 @keyframes whiteKeyPress {
   0% {
     background: linear-gradient(180deg, #f9f9f9 0%, #fff 100%);
@@ -189,15 +179,14 @@
 }
 
 /* .whitePressed / .blackPressed mark the chord keys. Their press animations are
-   declared paused so they pause/resume in sync with the notes; the reordered
-   keyframes above (0% = released) keep the keyboard idle at rest. */
+   declared paused so they pause/resume in sync with the notes. */
 .whitePressed {
-  animation: whiteKeyPress 2.6s linear infinite;
+  animation: whiteKeyPress 2.6s linear var(--delay, 0s) infinite;
   animation-play-state: paused;
 }
 
 .blackPressed {
-  animation: blackKeyPress 2.6s linear infinite;
+  animation: blackKeyPress 2.6s linear var(--delay, 0s) infinite;
   animation-play-state: paused;
 }
 

@@ -212,6 +212,11 @@
     background-color 200ms ease;
 }
 
+/* The resting fade would dim the focus ring with it. */
+.homeBackButton:focus-visible {
+  opacity: 1;
+}
+
 /* 44px hit area — visual size stays 36px for visual rhythm. */
 .homeBackButton::before {
   content: '';
