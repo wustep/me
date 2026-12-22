@@ -866,8 +866,7 @@ function OhioStateIcon() {
       style={{
         width: '100%',
         height: '100%',
-        objectFit: 'contain',
-        marginLeft: '2px'
+        objectFit: 'contain'
       }}
     />
   )

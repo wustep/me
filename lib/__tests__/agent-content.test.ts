@@ -15,7 +15,7 @@ describe('markdownForPath', () => {
     expect(about.body).toBe(home.body)
     expect(home.body).toMatch(/^# Stephen Wu/m)
     expect(home.body).toContain('Accept: text/markdown')
-    expect(home.body).toContain("[aug '26](https://wustep.me/aug-26)")
+    expect(home.body).toContain('[aug ’26](https://wustep.me/aug-26)')
     expect(home.body).not.toContain("[oct '25](https://wustep.me/oct-25)")
   })
 

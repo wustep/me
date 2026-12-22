@@ -215,6 +215,19 @@ h6 {
   width: 1.1em;
 }
 
+/* Fingers get 40px targets; the icons stay where they were, the row's gap
+   and 5px of its right padding folding into the buttons. */
+@media (pointer: coarse) {
+  .notion-header .breadcrumb.button {
+    padding: 13px;
+  }
+
+  .notion-header .notion-nav-header-rhs {
+    gap: 0;
+    margin-right: -5px;
+  }
+}
+
 /**
  * Flask icon with animated liquid fill.
  * Liquid is hidden at rest and rises to the flask's shoulder when an
@@ -310,7 +323,12 @@ h6 {
 .playground-action-button {
   transition:
     background-color 180ms ease,
-    color 180ms ease;
+    color 180ms ease,
+    transform 120ms ease-out;
+}
+
+.playground-action-button:active {
+  transform: scale(0.94);
 }
 
 /* Sits flush against the action-button group (its width === the 2rem offset) so
@@ -1024,7 +1042,9 @@ span[class*='_background'] {
   border: none;
   cursor: pointer;
   font-size: 1em;
-  color: var(--fg-color-2);
+  /* The site's inks: react-notion-x's put the resting icon at 2.2:1 in light
+     mode and gave both icons the same white in dark. */
+  color: var(--w-secondary);
   transition:
     background-color 0.15s ease,
     color 0.15s ease,
@@ -1037,20 +1057,20 @@ span[class*='_background'] {
 }
 
 .posts-heading-toggle-button:hover:not(.active) {
-  color: var(--fg-color-4);
+  color: var(--w-primary);
   background: var(--bg-color-0);
 }
 
 .posts-heading-toggle-button.active {
   background: var(--bg-color);
-  color: var(--fg-color-6);
+  color: var(--w-primary);
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.08),
     0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .posts-heading-toggle-button:focus-visible {
-  outline: 2px solid var(--fg-color-4);
+  outline: 2px solid var(--w-primary);
   outline-offset: 1px;
 }
 
@@ -1061,12 +1081,7 @@ span[class*='_background'] {
 
 .dark-mode .posts-heading-toggle-button.active {
   background: rgba(255, 255, 255, 0.12);
-  color: var(--fg-color-0);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-}
-
-.dark-mode .posts-heading-toggle-button:hover:not(.active) {
-  color: var(--fg-color-1);
 }
 
 /**
@@ -1219,8 +1234,11 @@ main[tabindex='-1']:focus {
 }
 
 @media screen and (max-width: 768px) {
+  /* Rows keep the page's gutters, so icons sit under the headings and dates
+     end at the column's right edge. They used to run to 6px off the screen. */
+  .notion-block-2bc5cb08cf2c8036a1e3cddcb2c61d97 .notion-collection,
   .notion-block-2bc5cb08cf2c8036a1e3cddcb2c61d97 .notion-list-view {
-    min-width: 100vw;
+    min-width: 0 !important;
   }
   /* Allow list item titles to wrap instead of being truncated */
   .notion-block-2bc5cb08cf2c8036a1e3cddcb2c61d97 .notion-list-item-title {
@@ -1228,11 +1246,18 @@ main[tabindex='-1']:focus {
     overflow: visible;
     flex: 1;
     min-width: 0; /* Allow flex items to shrink below content size */
+    align-items: flex-start; /* Icon beside the first line, not centered */
+    text-wrap: pretty;
+  }
+
+  /* ...and the external-link arrow level with that line, too. */
+  .notion-list-item[data-external-link] .notion-list-item-title::after {
+    margin-top: 0.25em;
   }
   /* Fix layout for list items to prevent date from being pushed off screen */
   .notion-block-2bc5cb08cf2c8036a1e3cddcb2c61d97 .notion-page-link {
     height: auto;
-    padding: 4px 6px 4px 2px;
+    padding: 4px 0;
     align-items: flex-start !important;
   }
 }
@@ -1246,6 +1271,12 @@ main[tabindex='-1']:focus {
 /* Dates sit in right-aligned columns; equal-width digits line them up. */
 .notion-property-date {
   font-variant-numeric: tabular-nums;
+}
+
+/* Secondary ink, like the gallery cards' dates. react-notion-x's 60% Notion
+   ink measured 3.6:1 on the light page, under AA. */
+.notion-list-item-property .notion-property-date {
+  color: var(--w-secondary);
 }
 
 @media screen and (min-width: 769px) {
@@ -1315,11 +1346,10 @@ main[tabindex='-1']:focus {
   background: var(--w-surface);
   transition:
     transform 0.2s ease,
-    background-color 0.3s ease,
-    border-color 0.3s ease;
+    background-color 0.2s ease,
+    border-color 0.2s ease;
   border: 1px solid var(--w-divider);
   box-shadow: none;
-  transform-origin: center bottom;
 }
 
 @media (hover: hover) {
@@ -1338,6 +1368,15 @@ main[tabindex='-1']:focus {
   border-color: var(--w-divider-hover);
 }
 
+/* A press settles the card back down. Listing cards are the link itself; a
+   playground card holds a stretched link beside its small article/X links,
+   which shouldn't press the whole card. */
+a.notion-collection-card:active,
+.group.notion-collection-card:has(> a:active) {
+  transform: scale(0.985);
+  transition-duration: 100ms;
+}
+
 .notion-collection-card-cover {
   border-radius: 16px 16px 0 0;
   overflow: hidden;
@@ -1350,6 +1389,15 @@ main[tabindex='-1']:focus {
 :is(.playground-grid, .notion-gallery-grid) .notion-collection-card-cover {
   height: auto;
   aspect-ratio: 16 / 9;
+}
+
+/* react-notion-x pins every span in a cover to the cover's full height, for
+   its own image wrappers. The drawn covers use spans too: it leveled the
+   Bookshelf cover's books and stretched the Shadcn + Physics words, which
+   then tumbled around the wrong center and out of the card. */
+[data-cover-cell] span {
+  min-height: 0 !important;
+  max-height: none !important;
 }
 
 .notion-collection-card-cover img {
@@ -1377,6 +1425,7 @@ main[tabindex='-1']:focus {
 
 .notion-collection-card-body {
   padding: 1rem 1.25rem;
+  text-wrap: pretty; /* two-line descriptions don't end on a lone word */
 }
 
 /**
@@ -1416,6 +1465,12 @@ main[tabindex='-1']:focus {
   .notion-list-item[data-external-link] .notion-list-item-title::after {
     opacity: 0.6;
   }
+}
+
+/* The list clips its overflow, which cut the sides off an outset ring. */
+.notion-list-item:focus-visible {
+  outline-offset: -2px;
+  border-radius: 6px;
 }
 
 /* Dark mode adjustments - uses CSS variables automatically */
@@ -1645,6 +1700,13 @@ main[tabindex='-1']:focus {
 .notion-table-row,
 .notion-table-cell {
   border-color: var(--w-divider);
+}
+
+/* A row's name lines up with its tags; the 30px link box centered it 5px
+   lower. */
+.notion-table-cell-title .notion-page-link {
+  height: auto;
+  margin: 0;
 }
 
 /* Column headers in the site's secondary ink, in both themes. They were

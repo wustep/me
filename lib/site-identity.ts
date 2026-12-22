@@ -65,7 +65,7 @@ export const writingSoftware = [
     note: 'careers as infinite trees'
   },
   {
-    title: "Don't thrash the user",
+    title: 'Don’t thrash the user',
     href: '/thrash',
     note: 'empathetic ui/ux'
   }
@@ -73,7 +73,7 @@ export const writingSoftware = [
 
 export const writingPersonal = [
   {
-    title: "aug '26",
+    title: 'aug ’26',
     href: '/aug-26',
     note: 'life update'
   },

@@ -201,7 +201,12 @@
   transition:
     background-color 180ms ease,
     border-color 180ms ease,
-    color 180ms ease;
+    color 180ms ease,
+    transform 120ms ease-out;
+}
+
+.navIcon:active {
+  transform: scale(0.95);
 }
 
 /* 44px hit area via pseudo-element — visual size stays 40px. */
@@ -338,10 +343,12 @@ a.sectionHeader:focus-visible,
   border-radius: 6px;
 }
 
+/* The icon, not its 28px button, meets the column's right edge. */
 .sectionLinks {
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-right: -6px;
 }
 
 .sectionLink {
@@ -495,6 +502,19 @@ a.sectionHeader:focus-visible,
   color: var(--about-text);
 }
 
+a.workCompany {
+  text-decoration: underline transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 200ms ease;
+}
+
+@media (hover: hover) {
+  a.workCompany:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
 .workRoles {
   display: flex;
   flex-direction: column;
@@ -546,8 +566,8 @@ a.sectionHeader:focus-visible,
   background: var(--about-card);
   transition:
     transform 200ms ease,
-    background-color 300ms ease,
-    border-color 300ms ease;
+    background-color 200ms ease,
+    border-color 200ms ease;
 }
 
 @media (hover: hover) {
@@ -558,6 +578,12 @@ a.sectionHeader:focus-visible,
   }
 }
 
+/* A press settles the card back down, under a finger as much as a mouse. */
+.projectCard:active {
+  transform: scale(0.985);
+  transition-duration: 100ms;
+}
+
 .projectCard:focus-visible {
   outline: 2px solid var(--about-accent);
   outline-offset: 2px;
@@ -565,13 +591,9 @@ a.sectionHeader:focus-visible,
 
 .featured {
   grid-column: 1 / -1;
+  gap: 0;
   padding: 0;
   overflow: hidden;
-  background: var(--about-card);
-  transition:
-    background-color 300ms ease,
-    border-color 300ms ease,
-    transform 200ms ease;
 }
 
 .compact {
@@ -591,6 +613,7 @@ a.sectionHeader:focus-visible,
      first paint — no layout shift when the image finishes loading. */
   aspect-ratio: 2400 / 960;
   overflow: hidden;
+  border-bottom: 1px solid var(--about-border);
 }
 
 .projectImage img {
@@ -611,7 +634,8 @@ a.sectionHeader:focus-visible,
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px;
+  /* The compact cards' inset, so the three logos share an edge. */
+  padding: 18px;
 }
 
 .projectLogo {
@@ -1488,6 +1512,10 @@ a.sectionHeader:focus-visible,
   outline-offset: 2px;
 }
 
+.writingLink:active {
+  background: var(--about-card-hover);
+}
+
 @media (hover: hover) {
   .writingLink:hover {
     background: var(--about-card);
@@ -1592,6 +1620,7 @@ a.sectionHeader:focus-visible,
   width: max-content;
   max-width: calc(100vw - 32px);
   text-align: center;
+  text-wrap: balance;
   border-radius: 10px;
   opacity: 0;
   pointer-events: none;
@@ -1630,10 +1659,13 @@ a.sectionHeader:focus-visible,
   border-bottom-color: #fff;
 }
 
+/* A short wait before it opens, so crossing the cards on the way somewhere
+   else doesn't set off a tooltip on each one. Leaving hides it at once. */
 @media (hover: hover) {
   .tooltipWrapper:hover .tooltip {
     opacity: 1;
     transform: translateX(calc(-50% + var(--tooltip-shift, 0px))) translateY(0);
+    transition-delay: 250ms;
   }
 }
 
@@ -1708,7 +1740,8 @@ a.sectionHeader:focus-visible,
 
   .themeToggle {
     order: 99;
-    margin-left: auto;
+    /* Its icon meets the right edge too, over the playground flask. */
+    margin: 0 -11px 0 auto;
     opacity: 1;
   }
 
@@ -1720,6 +1753,10 @@ a.sectionHeader:focus-visible,
   .sectionLink {
     width: 40px;
     height: 40px;
+  }
+
+  .sectionLinks {
+    margin-right: -12px;
   }
 
   .chevron {
