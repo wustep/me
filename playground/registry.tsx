@@ -262,7 +262,7 @@ export const playgroundSections: PlaygroundSection[] = [
         url: '/playground/contraptions',
         description:
           'One ball on a Rube Goldberg chain that never ends, with a new world behind every portal.',
-        summary: 'Rube goldberg experiments in <canvas>',
+        summary: 'Rube Goldberg experiments in <canvas>',
         date: 'Sep 2026',
         year: '2026',
         source: 'https://github.com/wustep/contraptions',
@@ -318,7 +318,7 @@ export const playgroundSections: PlaygroundSection[] = [
         title: 'Prompting',
         url: '/prompting',
         description:
-          "A field guide to prompting coding agents: what works, what doesn't, and why.",
+          'A field guide to prompting coding agents: what works, what doesn’t, and why.',
         summary: 'A field guide to prompting coding agents',
         date: 'Apr 2026',
         year: '2026',
