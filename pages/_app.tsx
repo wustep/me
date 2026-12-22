@@ -10,6 +10,8 @@ import 'styles/globals.css'
 // import 'prismjs/themes/prism-okaidia.css'
 // global style overrides for notion
 import 'styles/notion.css'
+// Notion pages on paper
+import 'styles/print.css'
 // global style overrides for prism theme (optional)
 import 'styles/prism-theme.css'
 // @wustep: applause button

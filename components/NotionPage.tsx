@@ -28,7 +28,7 @@ import { getCanonicalPageUrl, mapPageUrl } from '@/lib/map-page-url'
 import { getPageShareOverride } from '@/lib/page-share-overrides'
 import { searchNotion } from '@/lib/search-notion'
 import { shareCardUrl } from '@/lib/share-card'
-import { smartenRecordMapQuotes } from '@/lib/smart-quotes'
+import { smartenQuotes, smartenRecordMapQuotes } from '@/lib/smart-quotes'
 import { useDarkMode } from '@/lib/use-dark-mode'
 import { useSearchParam } from '@/lib/use-search-param'
 import { cn } from '@/lib/utils'
@@ -41,6 +41,7 @@ import { NotionPageSkeleton } from './NotionPageSkeleton'
 import { Page404 } from './Page404'
 import { PageAside } from './PageAside'
 import { PageHead } from './PageHead'
+import { PrintBookmark } from './PrintBookmark'
 import styles from './styles.module.css'
 import { Comments } from './wustep/Comments'
 import { WustepFooter } from './wustep/WustepFooter'
@@ -366,7 +367,15 @@ export function NotionPage({
   const postFooter =
     !isRootPage &&
     getPageProperty<string>('Author', block, recordMap) === 'Stephen Wu' ? (
-      <WustepFooter />
+      <>
+        <WustepFooter />
+        <PrintBookmark
+          title={smartenQuotes(title)}
+          icon={(block as PageBlock).format?.page_icon}
+          author={site.name}
+          url={getCanonicalPageUrl(site, recordMap)(pageId)}
+        />
+      </>
     ) : undefined
 
   // @wustep: Allow showing property names normally

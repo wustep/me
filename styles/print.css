@@ -1,0 +1,50 @@
+/**
+ * Posts and other Notion pages on paper. The bookmark at the end of a post is
+ * components/PrintBookmark.tsx.
+ */
+@media print {
+  /* Things to click, which only paper over the words. The skip link is fixed
+     to the corner, so it used to be printed on every page. */
+  .skip-link,
+  .notion-header,
+  .notion-aside,
+  .notion-page-scroller > footer,
+  .wustep-post-footer,
+  .giscus {
+    display: none !important;
+  }
+
+  /* Paper is white whichever theme is on. Dark mode's pale text used to come
+     out as light gray, so print it all in ink. */
+  .dark-mode,
+  .dark-mode .notion-app {
+    background: none !important;
+  }
+
+  /* `:where` keeps this easy to override: PrintBookmark draws its own lines. */
+  :where(.dark-mode .notion-app) *,
+  :where(.dark-mode .notion-app) *::before,
+  :where(.dark-mode .notion-app) *::after {
+    border-color: #ccc !important;
+    background-color: transparent !important;
+    color: #1a1a1a !important;
+  }
+
+  /* Keep headings with what they introduce, and boxes in one piece. */
+  .notion-h {
+    break-after: avoid;
+  }
+
+  .notion-callout,
+  .notion-quote,
+  .notion-bookmark,
+  .notion-asset-wrapper {
+    break-inside: avoid;
+  }
+
+  .notion-text,
+  .notion-list li {
+    orphans: 3;
+    widows: 3;
+  }
+}
