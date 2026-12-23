@@ -35,15 +35,19 @@ weights lists the same file once per weight in its `src` array. That keeps the
 build output had none), so turning it on would change how text looks while
 the fonts load.
 
-| Family         | Files                                                       | Axes in file            | Used by                              |
-| -------------- | ----------------------------------------------------------- | ----------------------- | ------------------------------------ |
-| Inter          | `inter/inter-latin{,-italic}.woff2` (v20)                   | wght 100–900            | `--font-sans`, site-wide             |
-| Onest          | `onest/onest-latin.woff2` (v11)                             | wght 100–900            | `--font-display`, site-wide          |
-| Crimson Pro    | `crimson-pro/crimson-pro-latin{,-italic}.woff2` (v28)       | wght 200–900            | `--font-serif`, site-wide            |
-| Source Serif 4 | `source-serif-4/source-serif-4-latin{,-italic}.woff2` (v15) | wght 200–900, opsz 8–60 | `--pm-serif`, /prompting             |
-| Roboto Mono    | `roboto-mono/roboto-mono-latin.woff2` (v31)                 | wght 100–700            | `--pm-mono`, /prompting              |
-| Fraunces       | `fraunces/fraunces-latin{,-italic}.woff2` (v38)             | wght 100–900            | `--jev-serif`, Jev Playground covers |
-| JetBrains Mono | `jetbrains-mono/jetbrains-mono-latin-500.woff2` (v24)       | static Medium (500)     | `--jev-mono`, Jev Playground covers  |
+| Family                 | Files                                                                      | Axes in file              | Used by                              |
+| ---------------------- | -------------------------------------------------------------------------- | ------------------------- | ------------------------------------ |
+| Inter                  | `inter/inter-latin{,-italic}.woff2` (v20)                                  | wght 100–900              | `--font-sans`, site-wide             |
+| Onest                  | `onest/onest-latin.woff2` (v11)                                            | wght 100–900              | `--font-display`, site-wide          |
+| Crimson Pro            | `crimson-pro/crimson-pro-latin{,-italic}.woff2` (v28)                      | wght 200–900              | `--font-serif`, site-wide            |
+| Source Serif 4         | `source-serif-4/source-serif-4-latin{,-italic}.woff2` (v15)                | wght 200–900, opsz 8–60   | `--pm-serif`, /prompting             |
+| Roboto Mono            | `roboto-mono/roboto-mono-latin.woff2` (v31)                                | wght 100–700              | `--pm-mono`, /prompting              |
+| Fraunces               | `fraunces/fraunces-latin{,-italic}.woff2` (v38)                            | wght 100–900              | `--jev-serif`, Jev Playground covers |
+| JetBrains Mono         | `jetbrains-mono/jetbrains-mono-latin-500.woff2` (v24)                      | static Medium (500)       | `--jev-mono`, Jev Playground covers  |
+| Gabarito               | `gabarito/gabarito-latin.woff2` (v9)                                       | wght 400–900              | /alt1                                |
+| Anybody                | `anybody/anybody-latin.woff2` (v13)                                        | wght 100–900, wdth 50–150 | /alt3                                |
+| Libre Caslon Condensed | `libre-caslon-condensed/libre-caslon-condensed-latin{,-italic}.woff2` (v3) | wght 400–700              | /alt4                                |
+| Jost                   | `jost/jost-latin.woff2` (v20)                                              | wght 100–900              | /alt5                                |
 
 Onest (display sans) and Roboto Mono (/prompting mono) replaced earlier
 picks. Each was chosen as the closest metric match among OFL families on
@@ -56,7 +60,7 @@ that predate the rename.
 
 ## License
 
-All seven families are licensed under the **SIL Open Font License 1.1**. None
+All eleven families are licensed under the **SIL Open Font License 1.1**. None
 declares a Reserved Font Name. Each folder keeps its `OFL.txt`, copied from
 the family's directory in [google/fonts](https://github.com/google/fonts/tree/main/ofl).
 The OFL allows bundling and redistributing the fonts with software as long as
