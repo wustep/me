@@ -1,0 +1,471 @@
+.page {
+  --ground: #ffffff;
+  --ink: #1a17b8;
+  --shade: rgb(8 4 60 / 0.36);
+  min-height: 100svh;
+  overflow: clip;
+  background: var(--ground);
+  container-type: inline-size;
+  color: var(--ink);
+}
+
+:global(body.dark-mode) .page {
+  --ground: #140f7a;
+  --ink: #dfe8ff;
+  --shade: rgb(2 0 24 / 0.6);
+}
+
+/* What shows when the page is pulled past its end, or beside a notch. */
+:global(body):has(.page) {
+  background: #ffffff;
+}
+
+:global(body.dark-mode):has(.page) {
+  background: #140f7a;
+}
+
+.stage {
+  position: relative;
+  padding-top: max(0.12em, env(safe-area-inset-top));
+  font-family: var(--reflow-letters), var(--reflow-face);
+  /* A fixed share of the page's width, so that every line breaks the same on
+     every screen of a kind and the page scales like a printed one. The three
+     formats are laid out in spreads.ts. */
+  --columns: 11.1;
+  --type: calc(100cqw / var(--columns));
+  font-size: var(--type);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.012em;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  animation: unpack 30ms;
+}
+
+/* The letters come with this stylesheet, but a browser still needs a moment to
+   unpack them, and would draw the underlines alone until then. */
+@keyframes unpack {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+
+@container (min-width: 600px) {
+  .stage {
+    --columns: 15.3;
+  }
+}
+
+@container (min-width: 1000px) {
+  .stage {
+    --columns: 21.5;
+  }
+}
+
+/* --- the words ----------------------------------------------------------- */
+
+.passage {
+  position: relative;
+  padding-inline: max(0.28em, env(safe-area-inset-left))
+    max(0.28em, env(safe-area-inset-right));
+}
+
+/* Keeps the plain layout's first line out of the corner. */
+.passage::before {
+  float: right;
+  width: 0.9em;
+  height: 0.5em;
+  content: '';
+}
+
+/* Everything runs on: headings, lists and paragraphs are one line of words. */
+.passage :is(h1, h2, p, nav, section, ul, li) {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  /* Safari stops calling a list a list when this is “none”. */
+  list-style-type: '';
+}
+
+.passage .lead {
+  font-weight: 700;
+}
+
+.passage .titles {
+  font-style: italic;
+}
+
+.run {
+  display: inline;
+}
+
+/* Read aloud in place of the words, which are cut up into boxes. */
+.say::before {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  content: attr(data-say);
+  white-space: nowrap;
+}
+
+.w {
+  position: relative;
+  /* “DOM-ino” and “EP-133” stay whole. */
+  white-space: nowrap;
+}
+
+.passage[data-live] .w {
+  display: inline-block;
+  vertical-align: top;
+  transform-origin: 0 0;
+}
+
+/* The spaces stay behind where the browser had them. Without any size they are
+   out of everyone's way, and no browser takes them for something that jumped. */
+.passage[data-live]:not([data-loose]) {
+  font-size: 0;
+}
+
+.passage[data-live]:not([data-loose]) :is(.w, .say, .ghosts) {
+  font-size: var(--type);
+}
+
+/* Inline once more, and shifted rather than moved. See flow.ts. */
+.passage[data-loose] .w {
+  display: inline;
+  vertical-align: baseline;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+.linked {
+  --rule: var(--ink);
+  --block: transparent;
+  --edge: none;
+}
+
+/* A word, and the bridge from it to the next word of its link. They share
+   variables because “inherit” on the bridge makes the browser style it from
+   scratch each time the word moves, which took most of a frame. */
+.linked,
+.passage[data-live] .linked[data-joins]::after {
+  background: var(--block);
+  box-shadow: var(--edge);
+}
+
+/* As plain text a link is underlined in one stroke, and once its words can
+   move, each by itself. */
+.passage:not([data-live]) .link,
+.passage[data-live] .linked,
+.passage[data-live] .linked[data-joins]::after,
+.tag {
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 0.036em;
+  text-underline-offset: 0.075em;
+}
+
+/* Lit links are set in reverse: ground on ink. The shadow makes the block as
+   tall as the letters, which overshoot such a tight line. */
+.link:is([data-lit], :active, :focus-visible) .linked {
+  --rule: var(--ground);
+  --block: var(--ink);
+  --edge: 0 0 0 0.05em var(--ink);
+  z-index: 1;
+  color: var(--ground);
+}
+
+@media (hover: hover) {
+  .link:hover .linked {
+    --rule: var(--ground);
+    --block: var(--ink);
+    --edge: 0 0 0 0.05em var(--ink);
+    z-index: 1;
+    color: var(--ground);
+  }
+}
+
+/* The tail of a “g” still leaves the block, and turns back to ink where it
+   does: a second copy of the word, of which only that much shows. */
+.passage[data-live]:not([data-loose])
+  .link:is([data-lit], :active, :focus-visible, :hover)
+  .linked::before,
+.tag::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  clip-path: inset(calc(100% + 0.05em) -0.5em -0.5em);
+  color: var(--ink);
+  content: attr(data-word) / '';
+}
+
+/* Carries the underline over the space to the next word, a little way in under
+   both so that no seam shows. It is an unseen full stop, as browsers don't draw
+   a line under a space alone, and no wider letter would do: Safari pales an
+   underline that is squeezed. The empty string keeps it from being read. */
+.passage[data-live] .linked[data-joins]::after {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: calc(100% - 0.02em);
+  display: block;
+  color: transparent;
+  content: '.' / '';
+  transform: scaleX(var(--join, 0));
+  transform-origin: 0 0;
+}
+
+/* The ring runs around a link's words together, open where two are joined. */
+.link:focus-visible .linked {
+  --ring:
+    0 0 0 0.05em var(--ink), 0 0 0 0.1em var(--ground), 0 0 0 0.16em var(--ink);
+  --edge: var(--ring);
+}
+
+.link:focus-visible .linked::after {
+  clip-path: inset(-0.2em 0);
+}
+
+/* Ink twice over on the open side, or the clip's soft edge lets a hairline of
+   the ground through. */
+.link:focus-visible .linked[data-joined] {
+  --more: -0.05em 0 0 0.05em var(--ink);
+  --edge: var(--more), var(--more), var(--ring);
+  clip-path: inset(-0.5em -0.5em -0.5em -0.04em);
+}
+
+.passage[data-loose] .linked[data-joins]::after {
+  display: none;
+}
+
+.ghosts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ghosts > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+/* A tint, because the lines are set too close for solid blocks. The spaces
+   stay behind where the browser had them, so only the words take it. */
+.passage ::selection {
+  background: color-mix(in srgb, var(--ink) 24%, transparent);
+}
+
+.passage[data-live] ::selection {
+  background: transparent;
+}
+
+.passage[data-live] .w::selection {
+  background: color-mix(in srgb, var(--ink) 24%, transparent);
+}
+
+/* --- the objects --------------------------------------------------------- */
+
+.things {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+  /* A finger that rests on one picks it up, and nothing else. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.stage[data-ready] .things {
+  visibility: visible;
+}
+
+.thing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: var(--size, 0);
+  height: calc(var(--size, 0) * var(--ratio, 1));
+  margin: calc(var(--size, 0) * var(--cy, 0) * -1) 0 0
+    calc(var(--size, 0) * var(--cx, 0) * -1);
+  outline: none;
+  will-change: transform;
+}
+
+.thing,
+.day,
+.night {
+  transform-origin: calc(var(--size, 0) * var(--cx, 0))
+    calc(var(--size, 0) * var(--cy, 0));
+}
+
+/* Up and down is the browser's, unless the object is in the hand. */
+.thing,
+.tag {
+  touch-action: pan-y pinch-zoom;
+}
+
+.thing[hidden] {
+  display: none;
+}
+
+.contour,
+.day,
+.night {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* There is no cursor to show that a finger has picked something up, so that
+   comes off the page: a little closer, but not enough to touch a word. */
+.thing[data-held] :is(.day, .night) {
+  scale: 1.03;
+  filter: drop-shadow(0.05em 0.2em 0.14em var(--shade));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .day,
+  .night {
+    transition:
+      scale 200ms cubic-bezier(0.3, 1.8, 0.5, 1),
+      filter 200ms ease-out;
+  }
+}
+
+.contour {
+  overflow: visible;
+}
+
+/* The picture for the theme that is on, and the other one for as long as only
+   that is there. One that isn't shown isn't fetched. */
+.day,
+.night {
+  display: none;
+}
+
+:global(body:not(.dark-mode)) .day,
+:global(body.dark-mode) .night,
+.thing[data-has='day'] .day,
+.thing[data-has='night'] .night {
+  display: block;
+}
+
+.thing[data-has='day'] .night,
+.thing[data-has='night'] .day {
+  visibility: hidden;
+}
+
+.hit {
+  cursor: grab;
+  fill: transparent;
+  /* Not “all”, which would count a stroke that isn't drawn, a unit wide. */
+  pointer-events: fill;
+}
+
+.stage[data-dragging],
+.stage[data-dragging] .hit {
+  cursor: grabbing;
+}
+
+/* Links don't answer to an object being dragged over them. */
+.stage[data-dragging] :is(.passage, .nook) {
+  pointer-events: none;
+  user-select: none;
+}
+
+.ring,
+.ringGap {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-width: 0;
+  vector-effect: non-scaling-stroke;
+}
+
+.thing:is(:focus-visible, [data-lit]) .ring {
+  stroke: var(--ink);
+  stroke-width: 15px;
+}
+
+.thing:is(:focus-visible, [data-lit]) .ringGap {
+  stroke: var(--ground);
+  stroke-width: 7px;
+}
+
+/* An object's name, laid across it like one more line of the page and set
+   like a link that is lit. */
+.tag {
+  --rule: var(--ground);
+  --block: var(--ink);
+  --edge: 0 0 0 0.05em var(--ink);
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--ground);
+  cursor: grab;
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+.tag[data-shown] {
+  pointer-events: auto;
+  visibility: inherit;
+}
+
+/* On a phone a line is a little low for a finger. */
+.tag::after {
+  position: absolute;
+  inset: min(0px, (100% - 44px) / 2) 0;
+  content: '';
+}
+
+/* --- the corner ---------------------------------------------------------- */
+
+/* The sun or moon sits at the end of the first line like one more letter. */
+.nook {
+  --glyph: 0.62em;
+  --reach: max(44px, 1em);
+  position: absolute;
+  z-index: 1;
+  top: calc(0.6em - var(--reach) / 2);
+  right: calc(
+    max(0.28em, env(safe-area-inset-right)) + var(--glyph) / 2 - var(--reach) /
+      2
+  );
+  display: flex;
+}
+
+/* Ground behind the glyph, for when something is thrown under it. */
+.nook::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(50% - 0.45em);
+  border-radius: 50%;
+  background: var(--ground);
+  content: '';
+}
+
+.toggle {
+  width: var(--reach);
+  height: var(--reach);
+  color: var(--ink);
+}
+
+.nook .toggle svg {
+  width: var(--glyph);
+  height: var(--glyph);
+}
