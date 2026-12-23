@@ -1,0 +1,630 @@
+/*
+ * Everything the nine letters are painted with. The light comes from the upper
+ * left, and every material has a face, a lit edge and a shaded one.
+ */
+.page {
+  --ground: #ff97b0;
+  --text: #2a1033;
+  --ink: #26132e;
+  --ink-light: #54405f;
+  --white: #fff;
+  --white-shade: #d8cfe3;
+
+  --brass-light: #ffe694;
+  --brass: #f6b52b;
+  --brass-dark: #cb7f10;
+  --brass-deep: #7e4408;
+  --silver-light: #fff;
+  --silver: #e9e9f2;
+  --silver-dark: #a3a2bb;
+  --silver-deep: #6f6d8c;
+
+  --machine-ink: #221426;
+  --machine-paper: #eef4f7;
+  --m-yellow: #fcb500;
+  --m-blue: #0a86c2;
+  --m-green: #0a9a40;
+  --m-orange: #f0692a;
+  --m-red: #eb335e;
+
+  --case: #0e7259;
+  --case-light: #22967a;
+  --case-dark: #084b3a;
+  --case-in: #063a2d;
+
+  --card: #3b1748;
+  --card-fg: #fff3e2;
+  --card-accent: #f6a53f;
+  --card-gap: #26132e;
+  --card-light: #6b3f7a;
+  --card-dark: #1f0829;
+  --card-on: #fff3e2;
+
+  --red: #e02b33;
+  --red-light: #ff6a5f;
+  --red-dark: #a8131f;
+  --red-deep: #c51d28;
+  --slate: #475069;
+  --slate-light: #cdd3e0;
+  --led: #57e87a;
+  --led-off: #40304a;
+
+  --note: #00d4b1;
+  --note-light: #96f7e6;
+  --note-dark: #009b85;
+  --note-deep: #06594e;
+  --note-soft: #12b79d;
+
+  --tile: #fff;
+  --tile-dark: #cbc3da;
+  --pip: #26132e;
+  --ino: #26132e;
+  --ino-light: #54405f;
+  --ino-dark: #120517;
+  --ino-pip: #fff;
+
+  --glass-back: rgb(255 255 255 / 0.42);
+  --glass-edge: #fff6f8;
+  --glass-shine: rgb(255 255 255 / 0.85);
+  --water: #3d9ff0;
+  --water-light: #9ad6fb;
+  --water-pale: #dff3ff;
+  --water-dark: #2276cf;
+  --splash-ink: #2a2440;
+
+  --tube: #281a4a;
+  --tube-dark: #170d30;
+  --ui-primary: #3a5bff;
+  --ui-line: #fff;
+  --ui-soft: #5d5f92;
+  --ui-off: #5d5f92;
+  --ui-red: #e8232b;
+  --ui-green: #13b05e;
+  --ui-blue: #2f80ed;
+  --ui-violet: #9747ff;
+  --ui-violet-light: #c79aff;
+  --ui-violet-dark: #6a22cc;
+  --ui-yellow: #f9b000;
+
+  --m: clamp(16px, 2.5cqw, 52px);
+
+  container-type: inline-size;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--nl-sans);
+  font-weight: 500;
+}
+
+:global(body.dark-mode) .page {
+  --ground: #481a46;
+  --text: #ffdde5;
+  --card: #ff97b0;
+  --card-fg: #fffaf2;
+  --card-accent: #f6b52b;
+  --card-light: #ffc4d1;
+  --card-dark: #c2587a;
+  --card-on: #26132e;
+  --ino: #ff97b0;
+  --ino-light: #ffc4d1;
+  --ino-dark: #c2587a;
+  --ino-pip: #26132e;
+  --tube: #ff97b0;
+  --tube-dark: #e27594;
+  --ui-primary: #1b1420;
+  --ui-line: #1b1420;
+  --ui-soft: #ffe3ea;
+  --ui-off: #b04f74;
+  --glass-back: rgb(255 255 255 / 0.22);
+  --glass-edge: #ffe9ef;
+}
+
+/* The same ground past the ends of the page, where a phone lets you pull. */
+:global(body):has(.page) {
+  background: #ff97b0;
+}
+
+:global(body.dark-mode):has(.page) {
+  background: #481a46;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- The name ---------------------------------------------------------- */
+
+.stage,
+.rest {
+  /*
+   * One drawing unit. The letters, the words and the air around them are all
+   * set in it, so the screen is one drawing, 2300 by 1515 without its side
+   * margins, and fits a window the way a picture would.
+   */
+  --u: min((100cqw - 2 * var(--m) - 2px) / 2300, max(100svh / 1515, 0.41px));
+  --caption: max(15px, calc(var(--u) * 25));
+  --air: minmax(calc(var(--u) * 40), 1fr);
+  width: calc(var(--u) * 2300 + 2px);
+  margin: 0 auto;
+}
+
+/*
+ * Two lines of letters with the same air over, between and under them. The
+ * second line's words are three rows beside the W and the U, which are as tall
+ * as all three.
+ */
+.stage {
+  display: grid;
+  grid-template-rows:
+    var(--air) [first] auto var(--air) [second] auto [pages] auto [small] auto
+    [captions] calc(var(--caption) * 2.13) [end] var(--air);
+  grid-template-columns: calc(var(--u) * 950) 1fr;
+  min-height: 100svh;
+}
+
+.name {
+  display: contents;
+  list-style: none;
+}
+
+.letter {
+  position: relative;
+  grid-area: first / 1 / span 1 / -1;
+  width: calc(var(--u) * var(--w));
+  margin-left: calc(var(--u) * var(--x));
+}
+
+.second {
+  grid-area: second / 1 / end / 1;
+}
+
+/* What a letter throws goes over its neighbours. */
+.letter:hover,
+.letter:focus-within {
+  z-index: 1;
+}
+
+.toy {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  border-radius: 6px;
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.page[data-zoomed] .toy {
+  touch-action: auto;
+}
+
+.toy:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 7px;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.caption {
+  position: relative;
+  display: inline-block;
+  margin-top: 0.8em;
+  font-size: var(--caption);
+  font-weight: 600;
+  line-height: 1.33;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.27em;
+}
+
+/* Keys that are down light up, like the drawbars above them. */
+.art [data-key='white'][data-down='true'] > path {
+  fill: #b4f7c6;
+}
+
+.art [data-key='black'][data-down='true'] > rect:last-child {
+  fill: var(--led);
+}
+
+/* ---- The words --------------------------------------------------------- */
+
+.page a:focus-visible,
+.switches .sound:focus-visible,
+.switches .theme:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.about {
+  grid-area: second / 2;
+}
+
+.tagline {
+  font-size: max(28px, calc(var(--u) * 90));
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-box: trim-both cap alphabetic;
+}
+
+.bio {
+  max-width: 35em;
+  margin-top: calc(var(--u) * 51);
+  font-size: max(16px, calc(var(--u) * 39.2));
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+.bio a,
+.nav a,
+.small a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+}
+
+.nav {
+  display: flex;
+  grid-area: pages / 2;
+  align-self: center;
+  gap: 0 1.1em;
+  margin: max(8px, calc(var(--u) * 22)) 0;
+  font-size: max(19px, calc(var(--u) * 49.5));
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.small {
+  display: flex;
+  grid-area: small / 2;
+  align-self: end;
+  align-items: center;
+  gap: 1.3em;
+  font-size: max(16px, calc(var(--u) * 31.5));
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.caption:hover,
+.bio a:hover,
+.nav a:hover,
+.small a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+.switches {
+  --icon: max(24px, calc(var(--u) * 40));
+  display: flex;
+  gap: 4px;
+  margin: 0 -10px 0 auto;
+}
+
+/* Two classes deep: the theme button's own styles may load after these. */
+.switches .sound,
+.switches .theme {
+  display: grid;
+  width: calc(var(--icon) + 20px);
+  height: calc(var(--icon) + 20px);
+  margin: -10px 0;
+  cursor: pointer;
+  place-items: center;
+  color: inherit;
+}
+
+.switches .sound svg,
+.switches .theme svg {
+  width: var(--icon);
+  height: var(--icon);
+}
+
+/* ---- Below the name ---------------------------------------------------- */
+
+.rest {
+  padding: calc(var(--u) * 40) 0 calc(var(--u) * 170);
+}
+
+/*
+ * The second line again: a big word where the W and the U are, and what it
+ * holds where the words are. "Playground" is exactly as wide as WU.
+ */
+.shelf {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 950) 1fr;
+  padding: calc(var(--u) * 75) 0;
+}
+
+.shelf h2 {
+  /* A P has air before its stem that a W has not. */
+  margin: 0 0 0 -0.051em;
+  font-family: inherit;
+  font-size: calc(var(--u) * 172);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-box: trim-both cap alphabetic;
+}
+
+.shelf:nth-child(2) h2 {
+  margin-left: 0;
+}
+
+.shelf ul {
+  --pad: calc(var(--u) * 24);
+  margin: calc(var(--u) * -24) calc(var(--pad) * -1);
+  font-size: max(16px, calc(var(--u) * 35));
+  line-height: 1.35;
+  list-style: none;
+}
+
+/*
+ * The whole row opens it. Pointed at, it turns into a solid piece of the name:
+ * the first row of a list is cut from the S, the next from the T, and so on.
+ * The light is the letters' own, and a pressed row goes down like their keys.
+ */
+.shelf li a {
+  --edge: calc(var(--u) * 4);
+  --lip: calc(var(--u) * 7);
+  display: grid;
+  grid-template-columns: calc(var(--u) * 430) 1fr;
+  align-content: center;
+  min-height: 44px;
+  padding: calc(var(--u) * 13) var(--pad);
+  border-radius: calc(var(--u) * 12);
+  box-shadow:
+    inset var(--edge) var(--edge) 0 transparent,
+    inset calc(var(--edge) * -1) calc(var(--lip) * -1) 0 transparent;
+  /* Left, it stays down a moment, so a pass down the list is a run of keys. */
+  transition: 0s 0.13s;
+  transition-property: background-color, box-shadow, color;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shelf li a:is(:active, :focus-visible) {
+  background-color: var(--face);
+  box-shadow:
+    inset var(--edge) var(--edge) 0 var(--lit),
+    inset calc(var(--edge) * -1) calc(var(--lip) * -1) 0 var(--dim);
+  color: var(--on);
+  transition: none;
+}
+
+@media (hover: hover) {
+  .shelf li a:hover {
+    background-color: var(--face);
+    box-shadow:
+      inset var(--edge) var(--edge) 0 var(--lit),
+      inset calc(var(--edge) * -1) calc(var(--lip) * -1) 0 var(--dim);
+    color: var(--on);
+    transition: none;
+  }
+}
+
+.shelf li a:active {
+  --lip: calc(var(--u) * 3);
+  padding-block: calc(var(--u) * 16) calc(var(--u) * 10);
+}
+
+.shelf li:nth-child(9n + 1) {
+  --face: var(--brass);
+  --lit: var(--brass-light);
+  --dim: var(--brass-dark);
+  --on: var(--ink);
+}
+.shelf li:nth-child(9n + 2) {
+  --face: var(--machine-paper);
+  --lit: var(--machine-ink);
+  --dim: var(--machine-ink);
+  --on: var(--machine-ink);
+}
+.shelf li:nth-child(9n + 3) {
+  --face: var(--case);
+  --lit: var(--case-light);
+  --dim: var(--case-dark);
+  --on: #fff;
+}
+.shelf li:nth-child(9n + 4) {
+  --face: var(--card);
+  --lit: var(--card-light);
+  --dim: var(--card-dark);
+  --on: var(--card-on);
+}
+.shelf li:nth-child(9n + 5) {
+  --face: var(--red);
+  --lit: var(--red-light);
+  --dim: var(--red-dark);
+  --on: #fff;
+}
+.shelf li:nth-child(9n + 6) {
+  --face: var(--note);
+  --lit: var(--note-light);
+  --dim: var(--note-dark);
+  --on: var(--ink);
+}
+.shelf li:nth-child(9n + 7) {
+  --face: var(--tile);
+  --lit: #fff;
+  --dim: var(--tile-dark);
+  --on: var(--ink);
+}
+.shelf li:nth-child(9n + 8) {
+  --face: var(--water);
+  --lit: var(--water-light);
+  --dim: var(--water-dark);
+  --on: var(--ink);
+}
+.shelf li:nth-child(9n + 9) {
+  --face: var(--ui-violet);
+  --lit: var(--ui-violet-light);
+  --dim: var(--ui-violet-dark);
+  --on: #fff;
+}
+
+.shelf b {
+  padding-right: 1em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.shelf h2 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.12em;
+}
+
+/* A finger needs more to aim at than the words themselves. */
+@media (pointer: coarse), (max-width: 760px) {
+  .nav a,
+  .small a {
+    display: flex;
+    height: 44px;
+    align-items: center;
+  }
+
+  .caption::after {
+    position: absolute;
+    inset: -0.8em -6px -14px;
+    content: '';
+  }
+}
+
+/* ---- Phones, and anything taller than it is wide ----------------------- */
+
+@media (max-width: 760px), (orientation: portrait) {
+  .stage,
+  .rest {
+    --u: min(
+      (100cqw - 2 * var(--m) - 2px) / 1104,
+      max((100svh - 240px) / 1620, 0.28px)
+    );
+    width: calc(var(--u) * 1104 + 2px);
+  }
+
+  .stage {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    min-height: 0;
+    padding-top: calc(env(safe-area-inset-top) + 4px);
+  }
+
+  .letter {
+    margin-left: 0;
+  }
+
+  .nav,
+  .about,
+  .small {
+    flex: 0 0 100%;
+  }
+
+  .caption {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    height: max(40px, calc(var(--u) * 86));
+    margin: 0 -8px;
+    padding-top: 0.6em;
+    font-size: max(13.5px, calc(var(--u) * 28));
+  }
+
+  /* A little of the letter's foot, to make a full thumb's height. */
+  .caption::after {
+    position: absolute;
+    inset: -4px 0 0;
+    content: '';
+  }
+
+  .nav {
+    gap: 6px;
+    justify-content: space-between;
+    margin: 0;
+    padding-bottom: max(8px, calc(var(--u) * 24));
+    font-size: max(min(18px, 4.5cqw), calc(var(--u) * 42));
+  }
+
+  .tagline {
+    margin-top: 0.35em;
+    font-size: max(min(34px, 8.6cqw), calc(var(--u) * 90));
+  }
+
+  .bio {
+    margin-top: 0.85em;
+    font-size: max(19px, calc(var(--u) * 39));
+  }
+
+  .small {
+    gap: 0;
+    margin-top: 14px;
+    font-size: max(18px, calc(var(--u) * 33));
+  }
+
+  /* Even an X is wide enough for a thumb, and the gaps still match. */
+  .small a {
+    padding: 0 16px;
+  }
+
+  .small a:first-child {
+    margin-left: -16px;
+  }
+
+  .rest {
+    padding: 28px 0 calc(env(safe-area-inset-bottom) + 72px);
+  }
+
+  .shelf {
+    display: block;
+    padding: 34px 0;
+  }
+
+  .shelf h2 {
+    text-box: normal;
+  }
+
+  .shelf h2 a {
+    display: inline-block;
+    min-height: 44px;
+  }
+
+  .shelf ul {
+    --pad: 12px;
+    margin-top: 10px;
+    margin-bottom: 0;
+    font-size: max(18px, calc(var(--u) * 35));
+  }
+
+  .shelf li a {
+    display: block;
+    padding-block: 0.5em;
+  }
+
+  .shelf b,
+  .shelf span {
+    display: block;
+    padding: 0;
+  }
+
+  .shelf b {
+    font-size: 1.11em;
+  }
+}
+
+/* A phone held upright: always the full width, whatever its bars take. */
+@media (max-width: 480px) {
+  .stage,
+  .rest {
+    --u: calc((100cqw - 2 * var(--m) - 2px) / 1104);
+  }
+}

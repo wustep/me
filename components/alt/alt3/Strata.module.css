@@ -1,0 +1,338 @@
+/* The core sample: a layer to a world, thicker where more is kept in it. */
+
+.mark {
+  display: grid;
+  width: 20px;
+  border: 2.5px solid currentcolor;
+}
+
+/* In daylight at all hours: at this size the night ones look the same. */
+.mark span {
+  height: 3px;
+  background: var(--day);
+}
+
+.mark span[data-current] {
+  height: 7px;
+}
+
+.panel {
+  --pad: 26px;
+
+  position: fixed;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: min(100vw, 640px);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: #1a1420;
+  color: #fff3dc;
+  font-family: var(--font);
+  font-weight: 700;
+  transform: translateX(100%);
+  transition:
+    transform 180ms ease-in,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+.panel[open] {
+  transform: none;
+  transition-duration: 260ms;
+  transition-timing-function: cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+@starting-style {
+  .panel[open] {
+    transform: translateX(100%);
+  }
+}
+
+.panel::backdrop {
+  background: transparent;
+}
+
+/* ---- the surface ---- */
+
+.top {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: env(safe-area-inset-top) var(--pad) 0;
+  background: #1a1420;
+  font-size: 17px;
+}
+
+.top p {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.top b {
+  margin-right: 8px;
+  font-weight: 900;
+  font-variation-settings: 'wdth' 118;
+}
+
+.close {
+  height: 48px;
+  margin-right: -10px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.close:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+
+/* ---- the layers ---- */
+
+.layers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.layer {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0 32px;
+  padding: 4px var(--pad);
+  background: var(--day);
+  color: var(--ink-day);
+}
+
+:global(body.dark-mode) .layer {
+  background: var(--night);
+  color: var(--ink-night);
+}
+
+/* You are here. */
+.layer[data-current]::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  background: currentcolor;
+  content: '';
+}
+
+.name {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 5.9em;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 0.95;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.name span {
+  font-variation-settings: 'wdth' var(--width);
+  white-space: nowrap;
+}
+
+.name:has(span + span) {
+  padding-block: 8px;
+}
+
+@media (hover: hover) {
+  .name:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 3px;
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 17px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.links a:hover,
+.bedrock a:hover {
+  text-decoration-thickness: 4px;
+}
+
+/* ---- and under them all, the rest of the site ---- */
+
+.bedrock {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto 1fr;
+  gap: 26px 28px;
+  padding: 30px var(--pad) calc(36px + env(safe-area-inset-bottom));
+}
+
+/* Writing, which has the most, has the second column to itself. */
+.bedrock section:nth-child(2) {
+  grid-area: 1 / 2 / -1 / 3;
+}
+
+.bedrock h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.bedrock ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bedrock a {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding-block: 7px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.bedrock h2 a {
+  text-decoration-thickness: 3px;
+}
+
+.bedrock li a {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.panel a:focus-visible,
+.panel button:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: -2px;
+  border-radius: 3px;
+}
+
+@media (max-width: 600px) {
+  .panel {
+    --pad: 20px;
+  }
+
+  .top {
+    font-size: 16px;
+    font-variation-settings: 'wdth' 84;
+  }
+
+  .top b {
+    margin-right: 5px;
+    font-variation-settings: 'wdth' 100;
+  }
+
+  .layer {
+    gap: 0 20px;
+    padding-right: 12px;
+  }
+
+  .name {
+    font-size: 25px;
+  }
+
+  .links {
+    gap: 0 14px;
+  }
+
+  .links a {
+    font-size: 16px;
+    font-variation-settings: 'wdth' 84;
+  }
+
+  .bedrock {
+    gap: 22px 18px;
+  }
+
+  /* As wide as half of a small phone, for the longest of them. */
+  .bedrock h2 {
+    font-size: 24px;
+    font-variation-settings: 'wdth' 82;
+  }
+
+  .bedrock li a {
+    font-variation-settings: 'wdth' 88;
+  }
+}
+
+@media (max-width: 350px) {
+  .top {
+    font-size: 15px;
+    font-variation-settings: 'wdth' 70;
+  }
+
+  .top b {
+    font-variation-settings: 'wdth' 80;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transition: none;
+  }
+}
+
+/* Without a script the index can't be opened, so it lies below the picture. */
+@media (scripting: none) {
+  .panel {
+    display: block;
+    position: relative;
+    width: auto;
+    height: auto;
+    transform: none;
+  }
+
+  .close {
+    display: none;
+  }
+}

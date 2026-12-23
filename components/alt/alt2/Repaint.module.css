@@ -1,0 +1,673 @@
+/*
+ * Bare cloth, and paint on it. Every colour that isn't cloth or ink is paint:
+ * the canvas, and the dabs beside the names. `.frame` and `.label` are empty;
+ * measure.ts reads from them where the picture goes and what it must keep off.
+ */
+
+.page {
+  --ground: #eceeed;
+  --ink: #1b201d;
+  --ink-soft: #4d5752;
+  --cloth: url('/alt/alt2/cloth-light.webp');
+  /* How much is seen of the labels not in use. */
+  --unused: 0;
+
+  /* The names fill the height of the window; the rest hangs off their size. */
+  --edge: clamp(40px, 5vw, 104px);
+  --foot: clamp(24px, 4.6svh, 56px);
+  --lead: clamp(20px, (100svh - var(--foot) * 1.9) / 27.6, 48px);
+  --text: calc(var(--lead) * 0.83);
+  --small: clamp(16px, var(--text) * 0.7, 22px);
+  --column: calc(var(--text) * 13.6);
+  --rest: calc(100vw - var(--edge) - var(--column));
+  --left: calc(var(--edge) + var(--column) + var(--rest) * 0.06);
+  --side: min(97svh, var(--rest) * 0.92);
+
+  position: relative;
+  min-height: 100svh;
+  background: var(--ground) var(--cloth) 0 0 / 128px;
+  color: var(--ink);
+  font-family: var(--font-serif), Georgia, 'Times New Roman', serif;
+  font-size: var(--text);
+  line-height: 1.3;
+}
+
+:global(body.dark-mode) .page {
+  --ground: #1a2520;
+  --ink: #eceae0;
+  --ink-soft: #aeb1a5;
+  --cloth: url('/alt/alt2/cloth-dark.webp');
+}
+
+/* The page's own ground, also where it is pulled past its ends. */
+:global(body):has(.page) {
+  background: #eceeed;
+}
+
+:global(body.dark-mode):has(.page) {
+  background: #1a2520;
+}
+
+.page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.page a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+:where(.page) ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The painting */
+
+/* It lies over some of the words, so only the canvas in it can be touched. */
+.easel {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Clear of the names, so there is less to light on every frame. */
+.canvas {
+  position: absolute;
+  top: 0;
+  left: calc(var(--edge) + var(--text) * 8.6);
+  width: calc(100% - var(--edge) - var(--text) * 8.6);
+  height: 100%;
+  pointer-events: auto;
+}
+
+.frame,
+.still picture {
+  position: absolute;
+  top: clamp(0px, (100svh - var(--side)) * 0.4, 12px);
+  left: var(--left);
+  width: var(--side);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+/* The portrait ready made: see Still. */
+.still {
+  display: none;
+}
+
+.failed .still {
+  display: contents;
+}
+
+@media (scripting: none) {
+  .still {
+    display: contents;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blank .still {
+    display: contents;
+  }
+}
+
+/* Its strokes run past the square, as painted ones do. */
+.still img {
+  position: absolute;
+  top: -1.24%;
+  left: -8.84%;
+  width: 119.92%;
+  max-width: none;
+  height: auto;
+}
+
+.failed .canvas {
+  display: none;
+}
+
+/* The names */
+
+.column {
+  position: relative;
+  width: var(--column);
+  margin-left: var(--edge);
+  padding-top: calc(var(--foot) * 0.86);
+  pointer-events: none;
+}
+
+.column h1,
+.column a,
+.column button {
+  pointer-events: auto;
+}
+
+.name {
+  width: max-content;
+  margin: 0 0 0 -0.045em;
+  font-size: calc(var(--lead) * 2.16);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.022em;
+}
+
+.tagline {
+  margin: 0.18em 0 0;
+  color: var(--ink-soft);
+}
+
+.pages {
+  display: flex;
+  gap: 0.86em;
+  margin-top: 0.72em;
+  font-size: calc(var(--text) * 0.86);
+  font-weight: 600;
+}
+
+.names {
+  margin-top: 0.82em;
+}
+
+.pages a,
+.names a {
+  position: relative;
+  display: block;
+  width: max-content;
+}
+
+.names a {
+  padding-right: 1em;
+  line-height: var(--lead);
+}
+
+/*
+ * The names are a palette. Beside each is a small dab of its own picture's
+ * paint, with a wet one over it while that picture is on the cloth.
+ */
+.dab {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 2.4em;
+  height: 1.12em;
+  margin: -0.52em -0.08em 0 0;
+}
+
+.dab::before,
+.dab::after {
+  position: absolute;
+  inset: 0;
+  background: url('/alt/alt2/dabs.webp') calc(var(--place) * -2.4em) -1.12em /
+    auto 2.24em;
+  content: '';
+  animation: press 170ms ease-out backwards;
+}
+
+/* Set down one after another, while the portrait is first painted. */
+.dab::before {
+  animation-delay: calc(var(--beat) * 1ms);
+}
+
+.dab::after {
+  display: none;
+  background-position-y: 0;
+}
+
+[data-shown] .dab::after {
+  display: block;
+}
+
+.pages .dab {
+  top: 100%;
+  right: auto;
+  left: -0.46em;
+  margin-top: -0.42em;
+}
+
+.pages .dab::before {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dab::before,
+  .dab::after {
+    animation: none;
+  }
+}
+
+@keyframes press {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* The label beside the painting. One thing at a time is on it. */
+
+.label,
+.patch,
+.atLabel {
+  position: fixed;
+  right: var(--edge);
+  bottom: var(--foot);
+  width: calc(var(--small) * 19.6);
+  margin: 0;
+  font-size: var(--small);
+}
+
+.label,
+.patch {
+  position: absolute;
+  height: calc(var(--small) * 9.8);
+  pointer-events: none;
+}
+
+/* The still can't make way for the words in every shape of window. */
+.patch {
+  background: var(--ground) var(--cloth) 0 0 / 128px;
+  box-shadow: 0 0 10px 18px var(--ground);
+}
+
+.atLabel {
+  opacity: var(--unused);
+  pointer-events: none;
+}
+
+.names [data-shown] + .atLabel,
+.atLabel[data-shown],
+.atLabel:has(:focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* One being read from the keyboard goes before the one being painted. */
+.page:has(.atLabel :focus-visible) .atLabel:not(:has(:focus-visible)) {
+  opacity: var(--unused);
+}
+
+.note {
+  font-size: calc(var(--small) * 1.14);
+}
+
+.title,
+.shelf h2 {
+  font-weight: 600;
+}
+
+.summary {
+  display: block;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+.bio {
+  color: var(--ink-soft);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.bio a {
+  color: var(--ink);
+  text-decoration: underline 1px;
+  text-decoration-color: var(--ink-soft);
+  text-underline-offset: 0.18em;
+}
+
+.shelf h2 {
+  margin: 0;
+  font-size: calc(var(--small) * 1.14);
+}
+
+.shelf .dab,
+.last {
+  display: none;
+}
+
+.long ul {
+  columns: 2;
+  column-gap: 20px;
+}
+
+.shelf li a {
+  display: inline-block;
+  line-height: 1.6;
+}
+
+/*
+ * In a squarer window the label would take his collar, so it goes under the
+ * painting, and is wide enough there to need only a few lines.
+ */
+@media (max-aspect-ratio: 13/9) {
+  .page {
+    --lines: calc(var(--small) * 5.7);
+    --side: min(var(--rest) * 0.92, 100svh - var(--foot) - var(--lines) - 16px);
+  }
+
+  .label,
+  .patch,
+  .atLabel {
+    top: calc(var(--side) + 16px);
+    right: auto;
+    bottom: auto;
+    left: var(--left);
+    width: min(var(--small) * 37, 100vw - var(--left) - var(--edge));
+  }
+
+  .label,
+  .patch {
+    height: var(--lines);
+  }
+
+  .still img {
+    top: 0;
+    left: 0;
+    width: 129%;
+  }
+
+  .shelf ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.6em;
+  }
+}
+
+/* Elsewhere */
+
+.footer {
+  position: relative;
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  width: max-content;
+  margin: 0 0 0 var(--edge);
+  padding: 0.86em 0 var(--foot);
+  font-size: calc(var(--text) * 0.86);
+}
+
+.footer ul {
+  display: flex;
+  gap: 1em;
+}
+
+/* Said with .page, or the button's own styles win when they load after these. */
+.page .toggle {
+  width: 1.6em;
+  height: 1.6em;
+}
+
+.page .toggleAbove {
+  display: none;
+}
+
+/*
+ * Nothing to point with, or no room to. Each name keeps its line of text and
+ * is scrolled past the painting; the one at the reading line is painted.
+ * measure.ts has the same conditions.
+ */
+@media (max-width: 1100px) and (max-aspect-ratio: 1/1),
+  (hover: none) and (min-aspect-ratio: 1001/1000),
+  (max-width: 1240px) and (max-height: 730px) and (min-aspect-ratio: 1001/1000) {
+  .page {
+    --text: 28px;
+    --unused: 1;
+
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Moving the focus brings a link well into view. */
+  .column a,
+  .column button,
+  .atLabel a {
+    scroll-margin-block: 28px;
+  }
+
+  /* Up and down scrolls the page; across, a finger drags the paint. */
+  .canvas {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .column {
+    padding-top: 6px;
+  }
+
+  .header {
+    position: relative;
+  }
+
+  .name {
+    font-size: 46px;
+  }
+
+  .tagline {
+    margin-top: 2px;
+    font-size: 20px;
+  }
+
+  .pages {
+    justify-content: space-between;
+    max-width: 400px;
+    margin-top: 8px;
+    font-size: min(19px, 4.8vw);
+  }
+
+  .pages a {
+    line-height: 44px;
+  }
+
+  .pages .dab {
+    display: none;
+  }
+
+  .names {
+    margin-top: 10px;
+  }
+
+  .names li {
+    position: relative;
+    padding: 9px 0 11px;
+  }
+
+  /* The whole row is the link. */
+  .names a {
+    position: static;
+    width: auto;
+    padding: 0;
+    line-height: 1.2;
+  }
+
+  .names a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  .page .names a:focus-visible {
+    outline: none;
+  }
+
+  .names a:focus-visible::after {
+    inset: 1px -9px;
+    outline: 2px solid currentColor;
+    border-radius: 2px;
+  }
+
+  .dab {
+    margin-right: -6px;
+  }
+
+  /* Small enough for the margin; a wet one may run off the edge. */
+  .dab::before {
+    transform: scale(0.76);
+    transform-origin: 90% 50%;
+  }
+
+  .names .dab {
+    top: 26px;
+  }
+
+  .still img {
+    top: 0;
+    left: -22.42%;
+    width: 137.84%;
+  }
+
+  .atLabel {
+    position: static;
+    width: auto;
+    pointer-events: auto;
+  }
+
+  .label,
+  .patch,
+  .title,
+  .year {
+    display: none;
+  }
+
+  .note {
+    font-size: 17px;
+    pointer-events: none;
+  }
+
+  .shelf,
+  .bio {
+    display: block;
+    width: var(--column);
+    margin-left: var(--edge);
+    padding-top: 36px;
+    font-size: 20px;
+  }
+
+  .shelf h2 {
+    position: relative;
+    font-size: var(--text);
+    font-weight: 400;
+  }
+
+  .shelf .dab {
+    display: block;
+  }
+
+  .shelf ul {
+    display: block;
+    columns: 1;
+  }
+
+  .shelf a,
+  .shelf li a {
+    display: block;
+    line-height: 44px;
+  }
+
+  .footer {
+    display: none;
+  }
+
+  .page .toggleAbove {
+    position: absolute;
+    top: 2px;
+    right: -11px;
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+}
+
+/*
+ * Upright, the painting takes the top of the screen and stays; the names slide
+ * up under its lower edge.
+ */
+@media (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .page {
+    --edge: max(28px, env(safe-area-inset-left), calc((100vw - 620px) / 2));
+    --column: calc(100vw - var(--edge) * 2);
+    --easel: 56svh;
+    --side: min(116vw, var(--easel) * 0.97);
+  }
+
+  .easel {
+    z-index: 1;
+    height: var(--easel);
+    margin-bottom: -24px;
+  }
+
+  /* Cloth behind the paint, so names go under the painting, not through it. */
+  .cover {
+    position: absolute;
+    inset: 0;
+    background: var(--ground) var(--cloth) 0 0 / 128px;
+    mask: linear-gradient(
+      #000 calc(100% - 62px),
+      transparent calc(100% - 32px)
+    );
+  }
+
+  /* Paint ends short of the theme button, which comes up under the easel. */
+  .canvas {
+    left: 0;
+    width: 100%;
+    height: calc(100% - 16px);
+  }
+
+  .frame,
+  .still picture {
+    top: 0;
+    left: calc((100vw - var(--side)) / 2);
+  }
+
+  /* Not only into the window, but out from under the painting. */
+  .column a,
+  .column button,
+  .atLabel a {
+    scroll-margin-top: calc(var(--easel) + 28px);
+  }
+
+  /* Tall enough to come up to the line and be painted. */
+  .last {
+    min-height: calc(100svh - var(--easel) - 24px);
+  }
+}
+
+/* On its side, the names scroll up the left and the painting stays put. */
+@media (hover: none) and (min-aspect-ratio: 1001/1000),
+  (max-width: 1240px) and (max-height: 730px) and (min-aspect-ratio: 1001/1000) {
+  .page {
+    --edge: max(30px, env(safe-area-inset-left) + 8px, 5vw);
+    --column: clamp(270px, 33vw, 420px);
+    --side: min(97svh, var(--rest) * 0.94);
+  }
+
+  .canvas {
+    left: calc(var(--edge) + var(--column));
+    width: calc(100% - var(--edge) - var(--column));
+  }
+
+  .frame,
+  .still picture {
+    top: calc((100svh - var(--side)) * 0.45);
+    left: calc(var(--edge) + var(--column) + var(--rest) * 0.05);
+  }
+
+  .still img {
+    left: -6%;
+    width: 129%;
+  }
+
+  .column {
+    padding-top: 4svh;
+  }
+
+  .pages {
+    font-size: 17px;
+  }
+
+  .last {
+    min-height: calc(100svh - 170px);
+  }
+}
