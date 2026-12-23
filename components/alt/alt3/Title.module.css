@@ -1,0 +1,11 @@
+/*
+ * Anybody draws its plus as small as a bullet, whatever the width or weight.
+ * What stands in for it doesn't, and has a shorter x, so that only gets 1em.
+ */
+.plus {
+  font-size: clamp(1em, (1ex - 0.567em) * 120, 2.4em);
+  font-weight: 480;
+  line-height: 0;
+  /* Half way up the capitals. */
+  vertical-align: -0.106em;
+}
