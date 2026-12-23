@@ -1,0 +1,1092 @@
+/*
+ * One sheet, two ways up. The base styles stand it upright for phones, where
+ * time climbs the page; the wide query lays it down. layout.ts has the
+ * numbers for both and the same query.
+ *
+ * Everything is measured in --u, a unit of the sheet as it was drawn: 390 of
+ * them across an upright sheet, 1440 by 900 for a wide one.
+ */
+
+.sheet {
+  --paper: #ffd21a;
+  --ink: #0a0a0a;
+  --red: #e8361c;
+  --cool: #79bdf2;
+  --white: #ffffff;
+  /* Detail knocked out of ink, and detail in black on the other colours. */
+  --knock: #ffffff;
+  --key: #0a0a0a;
+  --ground: #ffd21a;
+
+  position: relative;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--score-font);
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Past the ends of the page, where phones let it be pulled. */
+:global(body):has(.sheet) {
+  background: #ffd21a;
+}
+
+:global(body.dark-mode):has(.sheet) {
+  background: #000000;
+}
+
+/* The plate reversed: the yellow ink on black stock. */
+:global(body.dark-mode) .sheet {
+  --paper: #000000;
+  --ink: #ffd21a;
+  --red: #ff4a2b;
+  --cool: #8cc8f7;
+  --knock: #000000;
+  --key: #000000;
+}
+
+/* The title and the score, each measured by what is left inside the notch. */
+.frame {
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+.frame > * {
+  --u: min(100cqw / 390, 1.4px);
+  /* Room left over on sheets wider than they were drawn. */
+  --slack: calc(100cqw - 390 * var(--u));
+}
+
+.sheet a,
+.sheet button {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sheet :is(a, button, [role='slider']):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 0;
+}
+
+/* ---- The title ---------------------------------------------------------- */
+
+.title {
+  padding: calc(env(safe-area-inset-top) + 14 * var(--u)) calc(16 * var(--u)) 0;
+}
+
+.title h1 {
+  margin: 0;
+  font: inherit;
+  font-size: calc(119 * var(--u));
+  font-weight: 300;
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  /* Its first letter stands on the margin, not its side bearing. */
+  text-indent: -0.03em;
+}
+
+.title h1 span {
+  display: inline-block;
+  text-indent: 0;
+}
+
+.side p {
+  margin: calc(20 * var(--u)) 0 calc(6 * var(--u));
+  font-size: calc(23 * var(--u));
+  line-height: 1.2;
+}
+
+.side nav,
+.elsewhere {
+  display: flex;
+  align-items: center;
+  gap: calc(20 * var(--u));
+  font-size: calc(18.5 * var(--u));
+  line-height: 1;
+}
+
+.side :is(nav, .elsewhere) > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: max(44px, 44 * var(--u));
+}
+
+/* X is a letter wide; a finger isn't. */
+.elsewhere > :first-child {
+  min-width: calc(30 * var(--u));
+  margin-right: calc(-18 * var(--u));
+}
+
+/*
+ * Two classes deep, all of these: the site's own toggle brings a stylesheet
+ * that may load before this one or after it.
+ */
+.elsewhere .toggle {
+  justify-content: center;
+  min-width: max(44px, 44 * var(--u));
+  padding: 0;
+  margin: 0 calc(-10 * var(--u));
+  border: 0;
+  background: none;
+  font-size: calc(21 * var(--u));
+  cursor: pointer;
+}
+
+.elsewhere .toggle svg {
+  width: 1em;
+  height: 1em;
+}
+
+@media (hover: hover) {
+  .side :is(nav, .elsewhere) > a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: calc(2.5 * var(--u));
+    text-underline-offset: 0.26em;
+  }
+
+  /* Not the tint it has on the rest of the site, which isn't one of the inks. */
+  .elsewhere .toggle:hover :is(svg, svg *) {
+    color: var(--ink);
+  }
+}
+
+/* ---- Play --------------------------------------------------------------- */
+
+/*
+ * It isn't in a frame, and works the unit out for itself: in older browsers, a
+ * box that container units measure also keeps hold of anything fixed inside it.
+ */
+.play {
+  --across: calc(
+    100vw - env(safe-area-inset-left) - env(safe-area-inset-right)
+  );
+  --u: min(var(--across) / 390, 1.4px);
+  --slack: calc(var(--across) - 390 * var(--u));
+
+  position: absolute;
+  z-index: 8;
+  top: calc(env(safe-area-inset-top) + 117 * var(--u));
+  left: calc(env(safe-area-inset-left) + 224 * var(--u) + var(--slack));
+  display: flex;
+  align-items: center;
+  gap: calc(11 * var(--u));
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: calc(19 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.play svg {
+  flex: none;
+  width: calc(78 * var(--u));
+  height: calc(78 * var(--u));
+  transition: scale 150ms ease-out;
+}
+
+.play:active svg {
+  scale: 0.94;
+}
+
+[data-playing='waiting'] .play svg path {
+  animation: wait 700ms steps(2, jump-none) infinite;
+}
+
+@keyframes wait {
+  to {
+    opacity: 0;
+  }
+}
+
+/* While it plays, the button leaves the top of the page to stay in reach. */
+.sheet[data-afloat] .play {
+  position: fixed;
+  top: auto;
+  right: calc(env(safe-area-inset-right) + 16px);
+  bottom: calc(env(safe-area-inset-bottom) + 20px);
+  left: auto;
+}
+
+.sheet[data-afloat] .play span {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-bottom: 5px;
+  padding: 2px 7px 4px;
+  /* Knocked out of whatever is going by underneath. */
+  background: var(--paper);
+  translate: -50%;
+}
+
+.sheet[data-afloat] .play svg {
+  width: 64px;
+  height: 64px;
+}
+
+/* ---- The score ---------------------------------------------------------- */
+
+.stage {
+  position: relative;
+  height: calc(5480 * var(--u));
+  margin-top: calc(14 * var(--u));
+  overflow: hidden;
+  overflow: clip;
+}
+
+.stage :is(ol, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * A sheet of its own for inks to mix on, so white stays white. It has to be a
+ * real box, or Safari lets them mix with the paper.
+ */
+.printed {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.printed a {
+  pointer-events: auto;
+}
+
+.printed h2 {
+  position: absolute;
+  top: calc(var(--uy) * var(--u));
+  left: calc(72 * var(--u));
+  margin: 0;
+  translate: 0 -50%;
+  font: inherit;
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ---- The jobs ----------------------------------------------------------- */
+
+.jobs li {
+  position: absolute;
+  top: calc(var(--y0) * var(--u));
+  left: 0;
+  height: calc((var(--y1) - var(--y0)) * var(--u));
+}
+
+.jobs i {
+  position: absolute;
+  top: 0;
+  left: calc(var(--left) * var(--u));
+  width: calc(var(--width) * var(--u));
+  height: 100%;
+  background: var(--ink);
+}
+
+.jobs p {
+  /* It stays in sight for as long as the band does. */
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  width: calc(var(--width) * var(--u));
+  margin: 0 0 0 calc(var(--left) * var(--u));
+  padding: calc(14 * var(--u)) 0;
+  color: var(--paper);
+  font-size: max(12px, 13 * var(--u));
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  /* Read upwards, the way the time goes. */
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  pointer-events: none;
+}
+
+.jobs b {
+  font-size: calc(22 * var(--u));
+  font-weight: 600;
+}
+
+.jobs .role b {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Below the barline that crosses it. */
+.jobs .role {
+  gap: calc(16 * var(--u));
+  margin-top: calc(66 * var(--u));
+}
+
+.jobs a {
+  position: relative;
+  padding: calc(6 * var(--u)) calc(3 * var(--u));
+  margin: calc(-6 * var(--u)) calc(-3 * var(--u));
+  pointer-events: auto;
+}
+
+/* Drawn, since browsers underline upright type in different places. */
+.jobs a::before {
+  position: absolute;
+  inset: calc(6 * var(--u)) auto calc(6 * var(--u)) calc(3.3 * var(--u));
+  width: calc(1.1 * var(--u));
+  background: currentColor;
+  content: '';
+}
+
+/* As wide as all five lines, for a finger. They're on its left, upside down. */
+.jobs a::after {
+  position: absolute;
+  inset: 0 0 0 calc(-37 * var(--u));
+  content: '';
+}
+
+/* ---- The marks ---------------------------------------------------------- */
+
+.mark {
+  position: absolute;
+  z-index: var(--z);
+  top: calc(var(--uy) * var(--u));
+  left: calc(var(--ux) * var(--u) + var(--drift) * var(--slack));
+  width: calc(var(--w) * var(--us) * var(--u));
+}
+
+/* Inks laid over one another mix. */
+.printed :global(.overprint) {
+  mix-blend-mode: multiply;
+}
+
+.mark a {
+  display: block;
+}
+
+.mark svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.mark .name {
+  position: absolute;
+  top: calc(var(--uly) * var(--u));
+  left: calc(var(--ulx) * var(--u));
+  padding: calc(3 * var(--u)) calc(6 * var(--u)) calc(4 * var(--u));
+  margin: calc(-3 * var(--u)) calc(-6 * var(--u));
+  font-size: calc(18 * var(--u));
+  font-weight: 600;
+  line-height: 1.05;
+  width: max-content;
+  /* As far as the edge of the page. */
+  max-width: calc(
+    (382 - var(--ux) - var(--ulx)) * var(--u) + (1 - var(--drift)) *
+      var(--slack)
+  );
+  text-wrap: balance;
+}
+
+/* These have lines that go on to the margin, however far off it is. */
+.mark.runs {
+  right: calc(16 * var(--u));
+  width: auto;
+}
+
+.runs svg {
+  height: calc(var(--h) * var(--us) * var(--u));
+  /* Only the end is cut: heads and lamps have room to move. */
+  clip-path: inset(-60px 0 -60px -60px);
+}
+
+/*
+ * The strings run from the held notes to a last barline with their name in it,
+ * and stretch to fill what is between them. Standing up, the drawing lies on
+ * its side.
+ */
+.mark.strings {
+  right: calc(16 * var(--u));
+  width: auto;
+  height: calc(var(--reach) * var(--u));
+}
+
+.strings a {
+  height: 100%;
+}
+
+.strings svg {
+  position: absolute;
+  inset: calc(var(--ubar) * var(--u)) 0 0;
+  height: calc((var(--reach) - var(--ubar)) * var(--u));
+}
+
+.strings svg > g {
+  transform: matrix(0, -1, -1, 0, 100, 100);
+}
+
+.strings a::after {
+  position: absolute;
+  inset: 0 0 auto calc(var(--ux) * -1 * var(--u));
+  height: calc(var(--ubar) * var(--u));
+  background: var(--ink);
+  content: '';
+}
+
+.strings .name {
+  z-index: 1;
+  color: var(--paper);
+}
+
+/* ---- The posts ---------------------------------------------------------- */
+
+.post {
+  position: absolute;
+  z-index: 12;
+  top: calc((var(--uy) - 24) * var(--u));
+  right: 0;
+  left: calc(var(--ux) * var(--u));
+  height: calc(48 * var(--u));
+  padding-right: calc(12 * var(--u));
+}
+
+.post a {
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  height: 100%;
+}
+
+.post svg {
+  flex: none;
+  width: calc(18 * var(--u));
+  overflow: visible;
+  fill: var(--ink);
+}
+
+.post path {
+  stroke: var(--ink);
+  stroke-width: 3.2;
+}
+
+.post .name {
+  padding: calc(3 * var(--u)) calc(6 * var(--u)) calc(4 * var(--u));
+  margin: 0 calc(-6 * var(--u));
+  font-size: calc(16.5 * var(--u));
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/* Two even lines, in a box that fits them when it lights up. */
+.post.long .name {
+  max-width: 10.4em;
+}
+
+/* Names turn over while they sound, and when they're noticed. */
+[data-sounding] .name,
+.stage a:focus-visible .name {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* These are in paper on ink to begin with. */
+.strings[data-sounding] .name,
+.strings a:focus-visible .name,
+.jobs a:focus-visible {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Where a ring would be ink on ink. */
+.sheet .jobs a:focus-visible {
+  outline-color: transparent;
+}
+
+@media (hover: hover) {
+  .stage a:hover .name {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .stage .strings a:hover .name,
+  .jobs a:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+}
+
+/* ---- The playhead ------------------------------------------------------- */
+
+.playhead {
+  position: absolute;
+  z-index: 14;
+  top: 0;
+  right: 0;
+  left: 0;
+  transform: translateY(calc(var(--up, 5460) * var(--u)));
+  pointer-events: none;
+}
+
+.playhead::before {
+  position: absolute;
+  top: calc(-2 * var(--u));
+  right: 0;
+  left: 0;
+  height: calc(4 * var(--u));
+  background: var(--red);
+  content: '';
+}
+
+.playhead[data-sweeping] {
+  transition: transform var(--sweep) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.grip {
+  position: absolute;
+  top: -24px;
+  right: 0;
+  width: 48px;
+  height: 48px;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.grip::before {
+  position: absolute;
+  inset: 11px 0 11px 20px;
+  background: var(--red);
+  clip-path: polygon(0 50%, 13px 0, 100% 0, 100% 100%, 13px 100%);
+  content: '';
+}
+
+.playhead[data-held] .grip {
+  cursor: grabbing;
+}
+
+.strip,
+.caption {
+  display: none;
+}
+
+/* ---- Standing up with room to spare: tablets, phones on their side ------ */
+
+@media (min-width: 640px) {
+  .frame > * {
+    --u: min(100cqw / 468, 1.9px, 100svh / 340);
+  }
+
+  .play {
+    --u: min(var(--across) / 468, 1.9px, 100svh / 340);
+  }
+
+  .post {
+    left: calc(var(--ux) * var(--u) + 0.3 * var(--slack));
+  }
+}
+
+/* A sideways phone has no height for the name on two lines. */
+@media (min-width: 640px) and (max-height: 520px) {
+  .title h1 {
+    font-size: 19.5cqw;
+  }
+
+  .title h1 span {
+    display: inline;
+  }
+
+  .side p {
+    margin-top: calc(32 * var(--u));
+  }
+
+  .play {
+    top: calc(env(safe-area-inset-top) + 0.17 * var(--across) + 24 * var(--u));
+  }
+}
+
+/* ---- Lying down --------------------------------------------------------- */
+
+@media (min-width: 1024px) and (min-aspect-ratio: 9/10) {
+  .sheet {
+    height: max(100svh, 540px);
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  /* The score's lies over the title's, so only what is on it can be pressed. */
+  .frame {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    pointer-events: none;
+  }
+
+  .frame > * {
+    --u: min(100cqw / 1440, 100cqh / 900);
+    /* An 88th of what is between the margins. */
+    --beat: calc((100cqw - 48 * var(--u)) / 88);
+    /* From the top of the sheet to the held notes. */
+    --field: calc(100cqh - 184 * var(--u));
+    /* Type stops shrinking before the drawing does. */
+    --small: max(13px, 13 * var(--u));
+  }
+
+  .title {
+    position: absolute;
+    top: calc(20 * var(--u));
+    left: calc(36 * var(--u));
+    padding: 0;
+    pointer-events: auto;
+  }
+
+  .title h1 {
+    font-size: calc(168 * var(--u));
+    text-indent: 0;
+  }
+
+  .title h1 span {
+    display: block;
+  }
+
+  .side {
+    position: absolute;
+    top: calc(168 * var(--u));
+    left: calc(276 * var(--u));
+    white-space: nowrap;
+  }
+
+  .side p {
+    margin: 0 0 calc(8 * var(--u));
+    font-size: max(17px, 24 * var(--u));
+  }
+
+  .side nav,
+  .elsewhere {
+    gap: max(13px, 15 * var(--u));
+    font-size: max(14.5px, 19.5 * var(--u));
+  }
+
+  .side :is(nav, .elsewhere) > * {
+    min-height: calc(30 * var(--u));
+  }
+
+  .elsewhere > :first-child {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .elsewhere .toggle {
+    min-width: 0;
+    margin: 0;
+    font-size: max(16px, 20 * var(--u));
+  }
+
+  /* The disc sits on the line of the held notes, just before the first. */
+  .play,
+  .sheet[data-afloat] .play {
+    --u: min(100vw / 1440, max(100svh, 540px) / 900);
+
+    position: absolute;
+    top: auto;
+    right: auto;
+    bottom: calc(48 * var(--u));
+    left: calc(33 * var(--u));
+    display: flex;
+    flex-direction: column-reverse;
+    gap: calc(7 * var(--u));
+    width: calc(66 * var(--u));
+    font-size: max(13px, 17 * var(--u));
+  }
+
+  .play svg,
+  .sheet[data-afloat] .play svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .play span,
+  .sheet[data-afloat] .play span {
+    position: static;
+    margin: 0;
+    padding: 0;
+    translate: none;
+  }
+
+  @media (hover: hover) {
+    .play:hover svg {
+      scale: 1.06;
+    }
+
+    .play:active svg {
+      scale: 0.96;
+    }
+  }
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+  }
+
+  .stage :is(i, .strip) {
+    pointer-events: auto;
+  }
+
+  .printed h2 {
+    top: auto;
+    bottom: calc(18 * var(--u));
+    left: calc(31 * var(--u) + var(--at) * var(--beat));
+    translate: none;
+    font-size: var(--small);
+  }
+
+  /* '14 for 2014 where the years stand close. It is still read out in full. */
+  @media (max-width: 1359px) {
+    .century {
+      font-size: 0;
+    }
+
+    .century::before {
+      font-size: var(--small);
+      content: '’';
+      content: '’' / '';
+    }
+  }
+
+  .jobs li {
+    position: static;
+    height: auto;
+  }
+
+  .jobs i,
+  .jobs p {
+    position: absolute;
+    top: auto;
+    bottom: calc((900 - var(--top) - var(--height)) * var(--u));
+    left: calc(24 * var(--u) + var(--from) * var(--beat));
+    width: calc((var(--to) - var(--from)) * var(--beat));
+    height: calc(var(--height) * var(--u));
+  }
+
+  .jobs p {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: calc(1 * var(--u));
+    padding: 0 0 0 calc(12 * var(--u));
+    margin: 0;
+    font-size: var(--small);
+    writing-mode: horizontal-tb;
+    white-space: normal;
+    rotate: none;
+  }
+
+  .jobs b {
+    font-size: calc(24 * var(--u));
+    line-height: 1;
+  }
+
+  .jobs span {
+    text-wrap: balance;
+  }
+
+  /* His degree takes three lines here, so the notes it is in are thicker. */
+  @media (max-width: 1139px) {
+    .jobs li:not(:last-child) :is(i, p) {
+      height: calc((var(--height) + 20) * var(--u));
+    }
+
+    .jobs li:not(:last-child) p {
+      line-height: 1;
+    }
+  }
+
+  .jobs .role {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: calc(26 * var(--u));
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .jobs a {
+    padding: calc(3 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u));
+    margin: calc(-3 * var(--u)) calc(-5 * var(--u)) calc(-4 * var(--u));
+  }
+
+  .jobs a::before {
+    inset: auto calc(5 * var(--u)) calc(2.5 * var(--u));
+    width: auto;
+    height: calc(1.2 * var(--u));
+  }
+
+  .jobs a::after {
+    inset: calc(-6 * var(--u)) calc(-5 * var(--u));
+  }
+
+  .mark {
+    top: calc(
+      var(--y) / 716 * var(--field) - var(--h) * var(--s) * var(--u) / 2
+    );
+    left: calc(24 * var(--u) + var(--at) * var(--beat) + var(--dx) * var(--u));
+    width: calc(var(--w) * var(--s) * var(--u));
+  }
+
+  .mark.floor {
+    top: auto;
+    bottom: calc(184 * var(--u));
+  }
+
+  .mark.runs {
+    right: calc(24 * var(--u));
+    width: auto;
+  }
+
+  .runs svg {
+    height: calc(var(--h) * var(--s) * var(--u));
+  }
+
+  .mark.strings {
+    top: calc(var(--y) / 716 * var(--field));
+    right: calc(24 * var(--u));
+    bottom: calc(158 * var(--u));
+    width: auto;
+    height: auto;
+  }
+
+  .strings svg {
+    inset: 0 calc(var(--bar) * var(--beat)) 0 0;
+    width: calc(100% - var(--bar) * var(--beat));
+    height: 100%;
+  }
+
+  .strings svg > g {
+    transform: none;
+  }
+
+  /* It crosses all five of the held lines, as a barline does a staff. */
+  .strings a::after {
+    inset: 0 0 calc(-111 * var(--u)) auto;
+    width: calc(var(--bar) * var(--beat));
+    height: auto;
+  }
+
+  /* The ring goes around that. Around the strings it would box in others. */
+  .sheet .strings a:focus-visible {
+    outline: none;
+  }
+
+  .strings a:focus-visible::after {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* A box this big would take its neighbours' presses. */
+  .mark.open a {
+    pointer-events: none;
+  }
+
+  .mark.open :is(svg *, .name) {
+    pointer-events: auto;
+  }
+
+  .mark .name {
+    top: calc(var(--ly) * var(--u));
+    left: calc(var(--lx) * var(--u));
+    padding: calc(3 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u));
+    margin: calc(-3 * var(--u)) calc(-5 * var(--u));
+    font-size: var(--small);
+    line-height: 1;
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .mark.flush .name {
+    right: calc(100% - var(--lx) * var(--u));
+    left: auto;
+  }
+
+  .mark.runs.flush .name {
+    right: 0;
+  }
+
+  /* Two lines, where the type is large for the drawing or there is no room. */
+  @media (max-width: 1439px), (max-height: 899px) {
+    .mark.tight .name {
+      width: min-content;
+      white-space: normal;
+    }
+  }
+
+  .mark.stacked .name {
+    width: min-content;
+    white-space: normal;
+  }
+
+  /* Up the barline from its foot. */
+  .mark.strings .name {
+    top: auto;
+    right: 0;
+    bottom: calc(10 * var(--u));
+    left: auto;
+    width: calc(var(--bar) * var(--beat));
+    margin: 0;
+    padding: calc(5 * var(--u)) 0;
+    line-height: calc(var(--bar) * var(--beat));
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+
+  .post {
+    z-index: auto;
+    top: calc(var(--y) / 716 * var(--field) - 7 * var(--u));
+    right: auto;
+    left: calc(15 * var(--u) + var(--at) * var(--beat));
+    width: calc(18 * var(--u));
+    height: auto;
+    padding: 0;
+  }
+
+  .post a {
+    display: block;
+    height: auto;
+  }
+
+  .post svg {
+    position: relative;
+    z-index: 13;
+    display: block;
+  }
+
+  /* A note's name is a flag that goes up beside it. */
+  .post .name {
+    position: absolute;
+    z-index: 14;
+    top: 50%;
+    left: calc(100% + 5 * var(--u));
+    padding: calc(5 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u));
+    margin: 0;
+    translate: 0 -50%;
+    font-size: var(--small);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .post.long .name {
+    max-width: none;
+  }
+
+  .post[data-sounding] .name,
+  .post a:focus-visible .name {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .post a:hover .name {
+      opacity: 1;
+    }
+  }
+
+  /*
+   * Room to miss by, around each note's head and along its stem. All the heads
+   * lie over all the stems, and those over the rest, so that close neighbours
+   * don't cover one another.
+   */
+  .post a::after {
+    position: absolute;
+    z-index: 11;
+    inset: calc(-9 * var(--u)) calc(-6 * var(--u));
+    content: '';
+  }
+
+  .post a::before {
+    position: absolute;
+    z-index: 12;
+    top: 50%;
+    right: calc(-3 * var(--u));
+    width: calc(10 * var(--u));
+    height: calc(38 * var(--u));
+    translate: 0 -100%;
+    content: '';
+  }
+
+  .post.down a::before {
+    right: calc(11 * var(--u));
+    translate: none;
+  }
+
+  .post path {
+    pointer-events: none;
+  }
+
+  .playhead {
+    right: auto;
+    bottom: 0;
+    transform: translateX(calc(24 * var(--u) + var(--at, 0) * var(--beat)));
+  }
+
+  .playhead::before {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: calc(-2 * var(--u));
+    width: calc(4 * var(--u));
+    height: auto;
+  }
+
+  .strip {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    height: calc(44 * var(--u));
+    cursor: ew-resize;
+    touch-action: none;
+  }
+
+  .grip {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: -16px;
+    width: 32px;
+    height: calc(44 * var(--u));
+  }
+
+  .grip::before {
+    top: auto;
+    right: calc(50% - 9 * var(--u));
+    bottom: 0;
+    left: calc(50% - 9 * var(--u));
+    height: calc(14 * var(--u));
+    clip-path: polygon(50% 0, 100% 45%, 100% 100%, 0 100%, 0 45%);
+  }
+
+  /* It ends where the playhead does, by the last barline. */
+  .caption {
+    position: absolute;
+    right: calc(34 * var(--u) + 1.5 * var(--beat));
+    bottom: calc(16 * var(--u));
+    display: block;
+    margin: 0;
+    font-size: max(13px, 15 * var(--u));
+    line-height: 1.1;
+    pointer-events: none;
+  }
+}
