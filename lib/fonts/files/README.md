@@ -30,10 +30,14 @@ Google serves one variable file per style, so a family that used several
 weights lists the same file once per weight in its `src` array. That keeps the
 `@font-face` rules identical to what `next/font/google` generated.
 
-`adjustFontFallback` is `false` throughout. Under Turbopack,
-`next/font/google` wasn't emitting metric-adjusted fallback faces either (the
-build output had none), so turning it on would change how text looks while
-the fonts load.
+`adjustFontFallback` is `false` for everything the site had before the
+alternate home pages. Under Turbopack, `next/font/google` wasn't emitting
+metric-adjusted fallback faces either (the build output had none), so turning
+it on would change how text looks while the fonts load.
+
+**Set `preload: false` on a face that belongs to one page.** In this Pages
+Router build, a face with `preload: true` is preloaded by every route, not
+just by the pages that import it.
 
 | Family                 | Files                                                                      | Axes in file              | Used by                              |
 | ---------------------- | -------------------------------------------------------------------------- | ------------------------- | ------------------------------------ |
@@ -48,6 +52,11 @@ the fonts load.
 | Anybody                | `anybody/anybody-latin.woff2` (v13)                                        | wght 100–900, wdth 50–150 | /alt3                                |
 | Libre Caslon Condensed | `libre-caslon-condensed/libre-caslon-condensed-latin{,-italic}.woff2` (v3) | wght 400–700              | /alt4                                |
 | Jost                   | `jost/jost-latin.woff2` (v20)                                              | wght 100–900              | /alt5                                |
+
+/alt4 also carries the letters it uses inside its own stylesheet
+(`components/alt/alt4/letters.module.css`), cut from the Libre Caslon
+Condensed files here. It fetches the full files only for a character that
+isn't among them.
 
 Onest (display sans) and Roboto Mono (/prompting mono) replaced earlier
 picks. Each was chosen as the closest metric match among OFL families on
